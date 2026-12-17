@@ -1,0 +1,6 @@
+cairosvg
+ezdxf
+fonttools
+numpy
+opencv-python-headless
+playwright

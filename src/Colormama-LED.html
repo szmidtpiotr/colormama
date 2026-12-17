@@ -1,0 +1,151 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Colormama • Dąb i światło</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141417;color:#f5eee5;font:15px system-ui}main{max-width:1220px;margin:auto;padding:3vw}header,section,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font:normal clamp(27px,4vw,47px) Georgia;margin:5px 0 15px}small{color:#e5b885;letter-spacing:2px;font:12px monospace}button,select{cursor:pointer;background:#28282e;color:inherit;font:inherit;border:1px solid #44444c;border-radius:22px;padding:10px 15px;min-height:44px}button.on{color:#18171a;background:#ffe0b9}button:hover{border-color:#ffe0b9}canvas{display:block;width:100%;border-radius:16px;touch-action:none;cursor:grab;margin:12px 0}section{border-top:1px solid #39383d;padding:18px 0}nav{gap:6px;justify-content:start}p{color:#c6c3c0;line-height:1.55;margin:9px 0 17px}label{display:flex;align-items:center;gap:9px}input{accent-color:#ffc780;width:110px}input[type=checkbox]{width:19px;height:19px}strong{font-weight:500;color:#ffdaae}details{padding:16px 0;line-height:1.6}summary{cursor:pointer}a{color:inherit}@media(max-width:600px){button,select{font-size:14px;padding:9px}main{padding:16px}canvas{margin:14px 0}section{justify-content:start}header{gap:0}}
+</style>
+<main><header><div><small>COLORMAMA &nbsp; / &nbsp; DĄB SATYNOWY</small><h1>Światło w drewnie</h1></div><nav id="variants"><button>Sam napis</button><button>Z jaszczurką</button></nav></header>
+<canvas width="1680" height="840" aria-label="Obrotowy model szyldu Colormama"></canvas>
+<div class="row"><nav id="views"><button>Front</button><button>Pod kątem</button><button>Tył</button><button>Bez osłony</button><button>Pod pleckami</button></nav><strong id="size"></strong></div>
+<p id="info" aria-live="polite"></p>
+<section><nav><select aria-label="Animacja" id="fx"><option>Colormama</option><option>Tęcza</option><option selected>Rysowanie po kolei</option><option>Oddychanie</option><option>Przepływ</option><option>Ciepła biel</option><option>Wyłączone</option><option>Rysowanie równoległe</option><option>Świetlny ślad</option></select><button id="stop">Pauza</button></nav><label>Otoczenie <input type="range" id="light" value="36"></label><label>Obrót <input type="range" min="-180" max="180" value="0" id="angle"></label><label><input id="halo" type="checkbox">Poświata z tyłu</label></section>
+<p id="count"></p><details open><summary>Wymiary i konstrukcja • koncepcja</summary><p id="dim"></p>
+<p><strong>Front.</strong> Mleczna żywica 2–3 mm na równi z drewnem. Przy frezowaniu na wylot zamknięte środki liter wymagają podparcia. Proponuję wkleić je na przezroczysty nośnik osadzony od tyłu w płytkim stopniu przy froncie. Przed obróbką całej deski warto sprawdzić na próbce „OMA” rozproszenie światła, szerokość frezu i trwałość mocowania.</p>
+<p><strong>Plecki.</strong> Zdejmowana płyta aluminiowa 2 mm, biała od środka, przykręcona do wkładek w drewnie. Od strony liter izolowane paski LED skierowane ku żywicy, z przegrodami między strefami. Punkty wyznaczają kolejność zapalania. Na ciasnych łukach mogą być potrzebne krótkie odcinki połączone przewodami. Dwie opcjonalne listwy w rowkach 12 × 6 mm za deską świecą w kierunku tła.</p>
+<p><strong>Serwis.</strong> Na płycie osobna, wentylowana obudowa 360 × 80 × 50 mm. W środku po lewej wydzielona osłonięta część zasilacza z wejściem przewodu od dołu i odciążeniem. Po prawej sterownik ESP32 pod pokrywą z tworzywa. Jeden kabel wychodzi z szyldu. Łączna głębokość około 77 mm, bez uchwytów i przewodu.</p>
+<p><strong>Przed wykonaniem.</strong> Obrys zasilacza 148 × 40 × 30 mm według <a href="https://www.meanwell.com/Upload/PDF/LPV-35/LPV-35-SPEC.PDF">Mean Well LPV-35</a> służy wyłącznie do sprawdzenia miejsca. Moc, chłodzenie, odstępy, zabezpieczenia i montaż części sieciowej wymagają weryfikacji po ustaleniu liczby diod. Model nie jest dokumentacją elektryczną ani plikiem CNC.</p></details>
+<small>LOGO · <a href="https://colormama.pl/">COLORMAMA</a>　 /　 USŁOJENIE · <a href="https://polyhaven.com/a/wood_table_001">POLY HAVEN</a></small></main>
+<script>
+const $=s=>document.querySelector(s),cv=$('canvas'),c=cv.getContext('2d',{willReadFrequently:true}),img=new Image,wood=new Image;
+img.src='data:image/png;base64,LOGODATA';wood.src='data:image/jpeg;base64,WOODDATA';
+const make=(w,h)=>{let a=document.createElement('canvas');a.width=w;a.height=h;return a.getContext('2d',{willReadFrequently:true})};
+let v=0,view=0,H,A=0,B=0,t=0,paused=false,base,mask,fx,outline,back,lit,ready=false;
+const palette=['#ff387c','#ffad35','#27eacf','#ba72ff','#ff506c','#4ccaff','#ff9f31','#20ebbf','#fc50ac'],{sin,cos,PI}=Math;
+function rect(g,x,y,w,h,r,col){g.fillStyle=col;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function build(){
+ H=v?300:166;mapLED();back=v?226:92;
+ let a=make(1033,345);a.drawImage(img,0,0);let data=a.getImageData(0,0,1033,345),p=data.data;
+ for(let i=0;i<p.length;i+=4){let x=i/4%1033,y=Math.floor(i/4132);p[i+3]=(!v&&(x<272||y<130||y>225))?0:p[i+3]*Math.min(1,Math.max(0,(177-p[i])/110));p[i]=p[i+1]=p[i+2]=255}
+ a.putImageData(data,0,0);
+ mask=make(1400,H*2);mask.imageSmoothingQuality='high';let scale=1200/(v?999:738);mask.drawImage(a.canvas,100-(v?13:274)*scale,H-(v?174:178)*scale,1033*scale,345*scale);
+ fx=make(1400,H*2);lit=make(1400,H*2);
+ base=make(1400,H*2);let g=base;g.drawImage(wood,0,450-H*1.42,2000,H*2.84,0,0,1400,H*2);
+ let d=g.getImageData(0,0,1400,H*2),q=d.data;for(let i=0;i<q.length;i+=4){let k=(q[i]-96)*1.14;q[i]=207+k;q[i+1]=162+k*.96;q[i+2]=111+k*.8}g.putImageData(d,0,0);
+ outline=new Path2D;
+ for(let j of [-1,1])for(let n=0;n<=350;n++){let x=j<0?n*2:700-n*2,y=j*(H/2-5+2.6*sin(x*.023+j)+1.4*cos(.052*x+3*j)+1.1*sin(x*.092+j*4)+.55*sin(x*.36)+.3*cos(1.7*x));outline.lineTo(x-350,y)}
+ outline.closePath(); g.setTransform(2,0,0,2,700,H);
+ let gr=g.createLinearGradient(-230,-H/2,80,H);gr.addColorStop(0,'#ffefcc52');gr.addColorStop(.55,'#ffffff00');gr.addColorStop(1,'#48210034');g.fillStyle=gr;g.fill(outline);
+ g.lineWidth=7;g.strokeStyle='#6b381b83';g.stroke(outline);g.lineWidth=2;g.strokeStyle='#ffdfab';g.stroke(outline);
+ $('#size').textContent='700 × '+H+' × 25 mm';
+ $('#dim').textContent='Szerokość całego znaku 600 mm. '+(v?'Jaszczurka z napisem ma około 196 mm wysokości, litery około 47 mm.':'Litery mają około 63 mm wysokości.')+' Po bokach 50 mm dębu, u góry i u dołu około 50 mm przed uwzględnieniem falowania krawędzi. Plecki 636 × '+back+' mm.';
+}
+let tracks=[],dots=[],speed=26;
+function mapLED(){
+ const flower=(x)=>Array.from({length:121},(_,i)=>{let a=PI*i/60-PI/2,r=28+5*cos(10*a);return (i?'L':'M')+(x+r*cos(a))+' '+(178+r*sin(a))}).join(' ');
+ const M=x=>'M'+x+' 207v-58c40 0 62 58 35 58s-3-58 35-58v58';
+ const A=x=>'M'+x+' 207q10-25 26-25c26 0 6 35-10 9q1-19 18-42h4l27 58';
+ let paths=['M335 165C329 139 280 141 280 178S329 219 335 190',flower(389),'M447 148V206H493',flower(542),'M600 207V152C673 134 649 198 600 188V169Q642 169 645 207',M(673),A(764),M(850),A(941)];
+ tracks=[];dots=[];
+ paths.forEach((d,i)=>{
+ let el=document.createElementNS('http://www.w3.org/2000/svg','path');el.setAttribute('d',d);
+ let len=el.getTotalLength(),sc=600/(v?999:738),n=Math.round(len*sc*.144),row=[];
+ for(let k=0;k<n;k++){let p=el.getPointAtLength(len*(k+.5)/n),dot={x:(p.x-(v?13:274))*sc-300,y:(p.y-(v?174:178))*sc,i,k,n,id:dots.length};row.push(dot);dots.push(dot)}
+ tracks.push(row)
+ });
+ $('#count').textContent=dots.length+' punktów dla napisu • symulacja 144 LED/m • '+(1000/144).toFixed(2).replace('.',',')+' mm między środkami diod. '+(v?'Jaszczurka świeci osobno. ':'')+'Liczba orientacyjna, bez zapasu na łączenia.';
+}
+function writeLED(g,m){
+ let phase=(t*speed)%(dots.length+speed*2.6)-7;
+ g.save();g.globalCompositeOperation='source-atop';g.translate(700,H);g.scale(2,2);
+ if(m===2||m===7||m===8){
+ let sc=600/(v?999:738);g.beginPath();g.rect(-300+(v?260*sc:0),-45,610,90);g.clip();
+ g.fillStyle='#695f56';g.fillRect(-310,-50,620,100);
+ for(let d of dots){
+ let diff=m===7?((t%4)*.43*d.n-d.k):m===8?((t*42-d.id+dots.length)%dots.length):phase-d.id;
+ let power=m===8?Math.max(0,1-diff/19):Math.min(1,Math.max(0,diff+1));
+ d.color=diff<1.6&&power>0?'#fffbd9':palette[d.i];d.on=power;
+ if(!power)continue;
+ let a=g.createRadialGradient(d.x,d.y,2,d.x,d.y,12);a.addColorStop(0,d.color);a.addColorStop(.57,d.color+'ed');a.addColorStop(1,d.color+'00');g.fillStyle=a;g.globalAlpha=power;g.fillRect(d.x-12,d.y-12,24,24);
+ }
+ }else for(let d of dots){d.color=m===4||m===1?'hsl('+((d.i*32+t*48)%360)+' 100% 65%)':m===5?'#fff1cc':palette[d.i];d.on=m===6?0:1}
+ g.restore()
+}
+function rearLED(){
+ c.save();c.scale(-1,1);c.lineJoin='round';c.lineCap='round';
+ for(let row of tracks){c.beginPath();row.forEach(d=>c.lineTo(d.x,d.y));c.strokeStyle='#282628';c.lineWidth=5;c.stroke()}
+ for(let d of dots){rect(c,d.x-2.1,d.y-2.1,4.2,4.2,.7,'#827970');c.globalAlpha=d.on;rect(c,d.x-2,d.y-2,4,4,.7,d.color);c.globalAlpha=1}c.restore()
+}
+
+function paint(){
+ let m=$('#fx').selectedIndex,g=fx;g.clearRect(0,0,1400,H*2);g.globalCompositeOperation='source-over';g.drawImage(mask.canvas,0,0);g.globalCompositeOperation='source-in';
+ let gr=g.createLinearGradient(0,0,1400,m===4?H*1.3:0);
+ let bounds=[0,345,434,500,586,660,753,839,931,1033],pos=x=>(100+(x-(v?13:274))*1200/(v?999:738))/1400;
+ if(m===4){for(let i=0;i<=36;i++)gr.addColorStop(i/36,'hsl('+((i*26-t*82)%360)+' 100% 65%)')}
+ else {for(let i=v?-1:0;i<9;i++){
+ let left=i<0?0:i===0&&v?pos(272):Math.max(0,pos(bounds[i])),right=i<0?pos(272):Math.min(1,pos(bounds[i+1]));
+ let col=palette[(i+9+Math.floor(t/2.5))%9];
+ if(m===0){let s=t/2.5%1;let blend=Math.max(0,(s-.64)/.36);let next=palette[(i+10+Math.floor(t/2.5))%9];col='rgb('+[1,3,5].map(k=>parseInt(col.slice(k,k+2),16)*(1-blend)+parseInt(next.slice(k,k+2),16)*blend).join(',')+')'}
+ if(m===1)col='hsl('+(i*32+t*48)+' 100% 65%)';
+ if(false&&t%6<(i+v+1)*.41)col='#47413c';if(m===6)col='#aaa49b';
+ if(m===5)col='#fff1cc';
+ gr.addColorStop(left,col);gr.addColorStop(right,col)}}
+ g.fillStyle=gr;g.fillRect(0,0,1400,H*2);g.globalCompositeOperation='source-over';
+ writeLED(g,m);let l=lit;l.clearRect(0,0,1400,H*2);l.drawImage(base.canvas,0,0);l.fillStyle='rgba(20,12,10,'+(.61-.59*$('#light').value/100)+')';l.fillRect(0,0,1400,H*2);
+ let strength=m===3?.48+.44*sin(t*2):1;
+ l.globalAlpha=strength;l.drawImage(g.canvas,0,0);
+ if(m!==6){l.globalCompositeOperation='lighter';l.globalAlpha=.16*strength;l.drawImage(g.canvas,0,0);l.globalAlpha=.52*strength;l.filter='blur(12px)';l.drawImage(g.canvas,0,0);l.filter='blur(32px)';l.globalAlpha=.33*strength;l.drawImage(g.canvas,0,0);l.filter='none';l.globalCompositeOperation='source-over'}l.globalAlpha=1;
+}
+function screw(x,y){c.fillStyle='#11151b';c.beginPath();c.arc(x,y,3,0,7);c.fill();rect(c,x-1.6,y-.4,3.2,.8,0,'#adb1ac')}
+function rear(){
+ for(let j of [-1,1]){let y=j*(H/2-20);rect(c,-309,y-6,618,12,3,'#59331c');rect(c,-306,y-4,612,8,2,$('#halo').checked?'#ffcd91':'#a88360')}
+ if(view===4){
+ rect(c,-318,-back/2,636,back,5,'#dad8cd');
+ c.save();c.scale(-1,1);c.globalAlpha=.72;c.drawImage(fx.canvas,-350,-H/2,700,H);c.restore();
+ rearLED();
+ return}
+}
+function electronics(){
+ rect(c,-177,-37,354,74,5,'#302e30');
+ rect(c,-174,-34,210,68,4,'#504c49');
+ rect(c,-140,-20,148,40,4,'#e2dfd8');
+ rect(c,42,-34,130,68,4,'#151c21');rect(c,60,-24,92,48,3,'#166456');
+ rect(c,79,-16,48,32,1,'#c7cdcc');for(let i=0;i<14;i++)for(let y of [-21,18])rect(c,64+i*6,y,3,3,1,'#dbac58');
+ c.fillStyle='#242627';c.font='bold 11px sans-serif';c.textAlign='center';c.fillText('ZASILACZ',-66,4);c.fillText('ESP32',103,4);
+ for(let i=0;i<3;i++)rect(c,134,-13+i*9,13,5,1,'#97ac59');
+}
+function draw(){
+ if(!ready)return;paint();let a=A*PI/180,b=B*PI/180,ca=cos(a),sa=sin(a),sb=sin(b),cb=cos(b),front=ca>=0,L=+$('#light').value/100;
+ let bg=c.createRadialGradient(700,300,30,840,420,980);bg.addColorStop(0,'hsl(32 13% '+(16+45*L)+'%)');bg.addColorStop(1,'hsl(265 8% '+(4+24*L)+'%)');c.fillStyle=bg;c.fillRect(0,0,1680,840);
+ function plane(z){c.setTransform(2*ca,2*sa*sb,0,2*cb,840+2*sa*z,420-2*ca*sb*z)}
+ c.save();plane(-16);c.shadowColor='#080509b0';c.shadowBlur=65;c.shadowOffsetY=48;c.fillStyle='#211916';c.fill(outline);if($('#halo').checked&&front){c.shadowColor='#ffac58';c.shadowBlur=80;c.shadowOffsetY=0;c.strokeStyle='#ffbc6a';c.lineWidth=7;for(let i=0;i<3;i++)c.stroke(outline)}c.restore();
+ function housing(){
+ if(view===4)return;
+ plane(-36);c.save();c.scale(-1,1);c.beginPath();c.moveTo(-158,36);c.bezierCurveTo(-158,120,-124,130,-135,460);c.strokeStyle='#161519';c.lineWidth=7;c.stroke();c.restore();
+ for(let i=0;i<=52;i+=2){let z=front?52-i:i;plane(-12.5-z);c.scale(-1,1);
+ if(z<=2){rect(c,-318,-back/2,636,back,4,'#47484a');for(let x of [-309,-206,206,309])for(let y of [-1,1])screw(x,y*(back/2-9))}
+ else if(view!==3||z<8){rect(c,-180,-40,360,80,6,z===52?'#29292d':'#15151a')}
+ }
+ if(front)return;
+ if(view===3){plane(-25);c.scale(-1,1);electronics();return}
+ for(let i of [-1,1])for(let j=0;j<20;j++)rect(c,i*92-59+j*6,-21,3,42,1,'#111116');
+ for(let x of [-171,171])for(let y of [-31,31])screw(x,y);
+ }
+ if(front)housing();
+ if(Math.abs(sa)+Math.abs(sb)>.01)for(let i=0;i<25;i++){plane((front?1:-1)*(i-12.5));c.fillStyle='hsl(29 44% '+(24+L*19+2*sin(2*i))+'%)';c.fill(outline)}
+ plane(front?12.5:-12.5);c.save();c.clip(outline);c.drawImage(front?lit.canvas:base.canvas,-350,-H/2,700,H);
+ if(!front){c.scale(-1,1);rear()}c.restore();if(!front)housing();c.resetTransform()
+}
+function ui(){
+ document.querySelectorAll('#views button').forEach((el,i)=>el.classList.toggle('on',i===view));document.querySelectorAll('#variants button').forEach((el,i)=>el.classList.toggle('on',i===v));
+ $('#info').textContent=['Przeciągnij szyld, aby go obrócić.','Dąb 25 mm • żywica na równi z frontem.','Zdejmowane plecki i wentylowana pokrywa. Jeden przewód wychodzi dołem.','Po lewej zasilacz, po prawej ESP32. Widok rozmieszczenia bez okablowania.','Widok od tyłu. Punkty pokazują kierunek rysowania liter w lustrzanym odbiciu.'][view];
+ $('#angle').value=A;draw()
+}
+function select(i){view=i;A=[0,-29,180,180,180][i];B=i===1?15:0;ui()}
+document.querySelectorAll('#views button').forEach((e,i)=>e.onclick=()=>select(i));document.querySelectorAll('#variants button').forEach((e,i)=>e.onclick=()=>{v=i;build();ui()});
+let pt;cv.onpointerdown=e=>{pt=[e.clientX,e.clientY,A,B];cv.setPointerCapture(e.pointerId)};
+function rotate(a,b){A=a;B=b;view=Math.abs(A)>90?Math.max(2,view):A||B?1:0;ui()}
+cv.onpointermove=e=>{if(pt)rotate(((pt[2]+(e.clientX-pt[0])*320/cv.clientWidth+540)%360)-180,Math.max(-60,Math.min(60,pt[3]+(e.clientY-pt[1])*.35)))};
+cv.onlostpointercapture=()=>pt=null;
+$('#angle').oninput=e=>rotate(+e.target.value,0);$('#stop').onclick=e=>{paused=!paused;e.target.textContent=paused?'Wznów':'Pauza'};
+for(let s of ['#halo','#light','#fx'])$(s).oninput=()=>{if(s==='#fx')t=0;draw()};
+let last=0;function loop(now){if(now-last>=40){if(!paused&&(view<2||view===4)&&![5,6].includes($('#fx').selectedIndex)){t+=Math.min(.35,(now-last)/1000);draw()}last=now}requestAnimationFrame(loop)}
+Promise.all([img.decode(),wood.decode()]).then(()=>{build();ready=true;ui();if(location.hash!=='#test')requestAnimationFrame(loop)})
+</script></html>
