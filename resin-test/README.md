@@ -13,3 +13,5 @@ Pierwsza seria to jedna mieszanka w trzech komorach. W kolejnej zmień tylko daw
 LED5 to podstawa pod pięć płytek Ø10 mm co 12,5 mm. Nałóż jedną z komór Gap125 albo Gap265 na kołki. Odległość od górnej powierzchni podstawy do spodu próbki to 12,5 albo 26,5 mm. Wysokość wystającej diody zmniejsza ten dystans. Foot wydrukuj dwukrotnie pod końce podstawy. Wyjęty odlew połóż centralnie na podparciu nad szczeliną 64 × 11,8 mm. Frame to dodatkowe otwarte ramki, nie są potrzebne do odlewania w pudełku.
 
 Pliki źródłowe dla FreeCADCmd to tray.py oraz fixture.py.
+
+[Forma do krążków i stanowisko z pierścieniem 8 LED](ring/)
