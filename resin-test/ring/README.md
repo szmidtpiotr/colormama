@@ -25,3 +25,5 @@ Katalog firmware zawiera projekt PlatformIO dla esp32dev, WS2812B w kolejności 
 | a do h | Wybrany pojedynczy adres od 0 do 7 |
 
 Źródło CAD to ring.py uruchamiane przez FreeCADCmd. Podgląd preview.py wymaga aktywnego dodatku FreeCAD MCP.
+
+[Zestaw P303 po pomiarach – wkłady i forma pierścieniowa](p303/)
