@@ -17,6 +17,9 @@ void setup() {
 void loop() {
   while (Serial.available()) {
     const char key = Serial.read();
+    if (key == '?') {
+      Serial.printf("P303 GPIO%d leds=%d mode=%c uptime=%lu ms\n", RING_PIN, count, mode, millis());
+    }
     if ((key >= '0' && key <= '6') || (key >= 'a' && key <= 'h')) {
       mode = key;
       start = millis();

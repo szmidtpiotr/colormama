@@ -11,11 +11,18 @@
 
 ## Opcjonalny program ESP32
 
-Katalog firmware zawiera projekt PlatformIO dla esp32dev, WS2812B w kolejności GRB, 8 pikseli, sygnał GPIO18 (zmień RING_PIN w platformio.ini odpowiednio do posiadanej płytki). Sprawdzono kompilację. Program nie był testowany na sprzęcie. Brak automatycznego wgrywania. Tryb automatyczny przy starcie, zmiana co 4,8 s. Sterowanie z monitora portu szeregowego 115200.
+Projekt PlatformIO w katalogu `firmware` obsługuje 8 pikseli WS2812B (GRB). Dla XIAO ESP32-S3 wybierz środowisko `seeed_xiao_esp32s3` z wyjściem **D1 (GPIO2)**. Środowisko `esp32dev` używa GPIO18.
+
+Po odłączeniu USB połącz 5V z 5V pierścienia i GND z GND. Sygnał z D1 poprowadź przez konwerter 74AHCT125 zasilany z 5 V ze wspólną masą i rezystor 330 Ω przy DIN. DOUT pozostaw wolne. Do testu użyj jednego zasilania z USB. Program ogranicza każdy kanał do 32/255.
+
+[Wyprowadzenia XIAO](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/) · [Połączenia NeoPixel](https://learn.adafruit.com/adafruit-neopixel-uberguide/best-practices)
+
+Po starcie tryby 1–5 zmieniają się co 4,8 s. Sterowanie z monitora portu szeregowego 115200.
 
 | Klawisz | Efekt |
 |---|---|
-| 0 | Powtarzanie wszystkich trybów |
+| ? | Pin, liczba pikseli, tryb i czas pracy |
+| 0 | Powtarzanie trybów 1–5 |
 | 1 | Pierwsza LED |
 | 2 | Biegnący punkt co 300 ms |
 | 3 | Co druga LED |
