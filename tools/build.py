@@ -15,10 +15,10 @@ for name in ['Colormama', 'Colormama-LED']:
         page = page.replace(key, base64.b64encode((root / 'assets' / asset).read_bytes()).decode())
     (offline / (name + '.html')).write_text(page)
 
-led = (offline / 'Colormama-LED.html').read_text()
-site = led.replace('<details open>', '<nav style="margin-bottom:16px"><a href="/film.mp4">Obejrzyj film</a> · <a href="/porownanie.jpg">Porównaj oba szyldy</a></nav><details>').replace('<title>', '<meta name="robots" content="noindex,nofollow"><meta property="og:image" content="https://colormama.studio-colorbox.com/porownanie.jpg"><title>')
+simulation = root / 'simulation/output'
+site = (simulation / 'Colormama-symulacja.html').read_text()
 (public / 'index.html').write_text(site)
-shutil.copyfile(offline / 'Colormama-LED.mp4', public / 'film.mp4')
+shutil.copyfile(simulation / 'Colormama-porownanie.mp4', public / 'film.mp4')
 shutil.copyfile(offline / 'Porownanie.jpg', public / 'porownanie.jpg')
 script, = re.findall(r'<script>(.*?)</script>', site, re.S)
 digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
