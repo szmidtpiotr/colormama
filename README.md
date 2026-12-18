@@ -2,20 +2,16 @@
 
 [Interaktywna wizualizacja szyldu](https://colormama.studio-colorbox.com/) · [Film](https://colormama.studio-colorbox.com/film.mp4) · [Logo SVG](vector/Colormama-600mm.svg)
 
-![Porównanie obu wariantów](visualization/Porownanie.jpg)
+**[Ustalenia dla współpracownika i jego agenta](AGENTS.md)** · **[DXF do cięcia i mapy pilnika](cutting/README.md)**
 
-## Pliki
+## Aktualna konstrukcja
 
-- [Aktualna wersja offline](visualization/Colormama-LED.html) działa po pobraniu i otwarciu w przeglądarce. Tryb „Pod pleckami” pokazuje kolejność zapalania diod. [Pierwsza wersja](visualization/Colormama.html) podświetla całe litery. Oba filmy są w [visualization](visualization/).
-- [vector](vector/) zawiera dostarczony JPEG, rekonstrukcję napisu bez jaszczurki w SVG, PDF i DXF oraz generator i podgląd. Wymiar 600 × 62,73 mm. Przed frezowaniem trzeba sprawdzić promienie narzędzia i podparcie wysp.
-- [src](src/) zawiera edytowalne szablony obu wersji. [assets](assets/) zawiera [logo marki](https://colormama.pl/) i teksturę [Wood Table 001 z Poly Haven](https://polyhaven.com/a/wood_table_001) przed i po przygotowaniu do symulacji. [previews](previews/) zawiera ujęcia kontrolne.
-- [web](web/) to kopia strony i konfiguracji z serwera. Konto NPM i klucze TLS pozostają poza repozytorium.
+Napis bez jaszczurki, jasny dąb 25 mm i mleczna żywica 2,5 mm do próby. Okrągłe moduły adresowalne w osobnych drukowanych obudowach. Roboczy wariant 800 mm ma 159 LED i deskę 900 × 190 mm. Dostępne są również warianty 700 i 1100 mm.
 
-## Koncepcja
-
-Dąb satynowy z naturalną krawędzią, szerokość 700 mm, grubość 25 mm. Wysokość 166 mm dla napisu lub 300 mm z jaszczurką. Znak ma szerokość 600 mm. Mleczna żywica 2–3 mm na równi z frontem. Zdejmowane plecki, wydzielona obudowa zasilacza i ESP32, jeden przewód zasilający i opcjonalne podświetlenie tła.
-
-Symulacja zakłada 144 LED/m i 243 punkty na napis bez jaszczurki. To przybliżenie. Trzeba jeszcze dobrać taśmę, rozwiązać łuki i skrzyżowania, przetestować rozpraszanie światła i dobrać zasilanie. Nie powstały jeszcze firmware ESP32, schemat elektryczny ani ścieżki narzędzia CNC. Wizualizacja odtwarza oryginalny PNG. Późniejsza rekonstrukcja wektorowa jest osobnym materiałem.
+- [Aktualna symulacja offline](simulation/output/Colormama-symulacja.html) i [film](simulation/output/Colormama-porownanie.mp4).
+- [Rekonstrukcja logo](vector/), [modele i rysunki desek](cad/), [rozmieszczenie LED i szablony](simulation/).
+- [Pierwsze wizualizacje z jaszczurką i taśmami](visualization/), [źródła archiwalne](src/) i [podglądy](previews/). Tekstura [Wood Table 001](https://polyhaven.com/a/wood_table_001), logo [Colormama](https://colormama.pl/).
+- [Pliki strony i konfiguracja](web/). Dane logowania i klucze TLS pozostają poza repozytorium.
 
 ## Odtworzenie
 
