@@ -29,3 +29,5 @@ python3 web/check.py
 ```
 
 Ostatnie polecenie sprawdza działającą stronę. Serwer `.63:/opt/colormama/` obsługuje tylko ruch z Nginx Proxy Managera na .4 do portu 8097. Publiczna domena używa HTTPS (host 124). Compose wymaga lokalnego obrazu caddy:alpine. Na pulpicie kopia materiałów znajduje się w `.170:/home/piotrszmidt/Desktop/Colormama/`.
+
+[Symulacja montażu i szablony liter 70, 80 i 110 cm](simulation/)

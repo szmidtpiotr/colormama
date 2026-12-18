@@ -1,0 +1,102 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Colormama • Montaż LED</title>
+<style>
+*{box-sizing:border-box}body{background:#121719;color:#f4ede2;font:16px/1.45 system-ui;margin:0}main{max-width:1460px;margin:auto;padding:2.5vw}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1{font:normal clamp(27px,4vw,48px) Georgia;margin:4px 0 15px}small{color:#8ed8ca;font:13px monospace;letter-spacing:2px}button,select{border:1px solid #495154;font:inherit;color:inherit;padding:9px 14px;border-radius:22px;background:#232a2c;min-height:44px;cursor:pointer}button[aria-pressed=true]{background:#f4dbaf;color:#161d1f;border-color:#f4dbaf}button:hover{border-color:#f2d3a1}nav{justify-content:start;gap:5px}canvas{width:100%;display:block;border-radius:15px;margin:12px 0}strong{color:#f3d09a;font-weight:550}p{color:#c6cdcc;margin:10px 0 18px}article{display:grid;grid-template-columns:1fr 1.3fr;gap:16px;margin:16px 0}section{border:1px solid #3c4445;padding:18px;border-radius:17px}h2{font-size:19px;font-weight:550;margin:0}svg{display:block;width:100%}input{accent-color:#e8bc83;vertical-align:middle}#part{margin:0 auto;width:100%;max-width:395px}#legend{font-size:14px}label{display:flex;gap:9px;align-items:center}#slider{flex:1;min-width:90px}#step{min-width:88px}a{color:inherit}@media(max-width:850px){article{grid-template-columns:1fr}main{padding:14px}button,select{font-size:14px;padding:8px 11px}section{padding:12px}nav{gap:4px}#part{max-width:320px}}
+</style>
+<main><header><div><small>COLORMAMA　 /　 WS2812B</small><h1>Światło w dębie</h1></div><nav id="sizes"><button>110 cm</button><button>70 cm</button><button>80 cm</button></nav></header>
+<div class="line"><strong id="spec"></strong><label><input id="scale" type="checkbox" checked>Wspólna skala</label></div>
+<canvas id="board" width="2160" height="648" aria-label="Symulacja szyldu i rozmieszczenia diod"></canvas>
+<div class="line"><nav id="views"><button>Front</button><button>Diody</button><button>Tył</button><button>Ranty i uszka</button></nav><span id="side"></span></div>
+<p id="legend"></p>
+<div class="line"><select id="mode" aria-label="Animacja"><option>Rysowanie</option><option>Ślad</option><option>Pełny napis</option><option>Jedna litera</option></select><button id="pause">Pauza</button><input id="slider" type="range" min="0" max="1000" aria-label="Pozycja animacji"><span id="step"></span></div>
+<article><section><div class="line"><h2>Moduł od strony deski</h2><select id="letter" aria-label="Litera"></select></div><canvas id="part" width="820" height="760"></canvas><strong id="stats"></strong><p id="detail"></p></section>
+<section><h2 id="type"></h2><div id="cross"></div><p id="desc"></p><strong id="gap"></strong></section></article>
+<p>Układ poglądowy. Obudowa diody 5 × 5 mm, płytka Ø10 mm, gniazdo Ø10,5 mm. Położenie przewodów i głębokość gniazd do ustalenia po pomiarze modułów. Symulacja pokazuje kolejność świecenia. Rozproszenie światła i szczelność wymagają próby.</p>
+</main><script>
+const sets=DATA_HERE,wood=new Image(),$=q=>document.querySelector(q),canvas=$('#board'),ctx=canvas.getContext('2d'),colors=['#ff598c','#ffbe38','#36ebd4','#cc87ff','#ff5877','#50ceff','#ffac35','#32edbb','#ff649e'];
+let ind=0,view=1,selected=1,progress=.54,playing=true,last=0;
+const rect=(g,x,y,w,h,fill)=>{g.fillStyle=fill;g.fillRect(x,y,w,h)};
+function dot(g,x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
+function fill(g,p,col){g.fillStyle=col;g.fill(p,'evenodd')}
+for(let s of sets){let n=0;s.letters.forEach(l=>{for(let k of ['c','f','r','z','p'])l[k]=new Path2D(l[k]);l.start=n;n+=l.d.length})}
+function level(i,j){
+ let s=sets[ind],idx=s.letters[i].start+j,a=progress*(s.n+26),m=$('#mode').selectedIndex;
+ if(m===2)return 1;if(m===3)return i===selected?1:0;
+ if(m===1)return Math.max(0,1-((progress*s.n-idx+s.n)%s.n)/17);
+ return Math.max(0,Math.min(1,a-idx))
+}
+function flange(g,l,open){
+ fill(g,l.f,'#101719');g.lineWidth=.55;g.strokeStyle='#bdcabf';g.stroke(l.f);
+ if(open){fill(g,l.r,'#46837f');fill(g,l.c,'#e6e2d4');if(ind===0)fill(g,l.z,'#87cfc0')}
+ for(let [x,y] of l.t){dot(g,x,y,4.2,'#455457');dot(g,x,y,1.7,'#dbc5a2')}
+}
+function leds(g,l,i,isPart=false){
+ l.d.forEach(([x,y],j)=>{
+ let on=level(i,j);
+ dot(g,x,y,5.25,'#142124');dot(g,x,y,4.94,'#faf4e9');
+ for(let dx of [-3.6,3.6])for(let dy of [-1.6,1.6])dot(g,x+dx,y+dy,.65,'#a18c67');
+ rect(g,x-2.5,y-2.5,5,5,'#433f39');dot(g,x,y,2,on?colors[i]:'#878881');
+ if(on){g.globalAlpha=on*.64;dot(g,x,y,4.6,colors[i]);g.globalAlpha=1}
+ if(isPart){g.fillStyle='#192327';g.textAlign='center';g.font='bold 3.4px sans-serif';dot(g,x,y,2.77,'#fff6dc');g.fillText(j+1,x,y+1.15)}
+ })
+}
+function draw(){
+ let s=sets[ind],g=ctx,w=canvas.width,h=canvas.height,scale=Math.min((w-120)/($('#scale').checked?1200:s.W),(h-80)/s.H);
+ g.resetTransform();let bg=g.createRadialGradient(w*.45,0,10,w*.48,h/2,w*.68);bg.addColorStop(0,'#51483e');bg.addColorStop(1,'#191a1c');rect(g,0,0,w,h,bg);
+ g.save();g.translate(w/2,h/2);g.scale(view>=2?-scale:scale,scale);g.translate(-s.W/2,-s.H/2);
+ let edge=new Path2D;for(let j of [0,1])for(let a=0;a<=600;a++){let x=s.W*(j?1-a/600:a/600);edge.lineTo(x,j*s.H+(j?-1:1)*(4+2*Math.sin(x*.025+j)+1.2*Math.cos(x*.071)+.7*Math.sin(x*.24+j)))}
+ edge.closePath();g.shadowBlur=32;g.shadowColor='#080c11';g.shadowOffsetY=20;fill(g,edge,'#c89e68');g.shadowBlur=0;g.shadowColor='transparent';g.clip(edge);
+ g.globalCompositeOperation='soft-light';g.drawImage(wood,0,160,2000,530,0,0,s.W,s.H);g.globalCompositeOperation='source-over';rect(g,0,0,s.W,s.H,view===0?'#281e1b77':'#25150e25');g.strokeStyle='#f0c187';g.lineWidth=2;g.stroke(edge);
+ s.letters.forEach((l,i)=>{
+ if(view===0){
+ fill(g,l.p,'#aaa59a');g.save();g.clip(l.p,'evenodd');
+ l.d.forEach(([x,y],j)=>{let a=level(i,j);if(!a)return;g.globalAlpha=a;let r=ind?18:20;let b=g.createRadialGradient(x,y,0,x,y,r);b.addColorStop(0,colors[i]);b.addColorStop(.58,colors[i]+'fa');b.addColorStop(1,colors[i]+'00');rect(g,x-r,y-r,2*r,2*r,b)});g.restore();
+ g.save();g.globalCompositeOperation='lighter';l.d.forEach(([x,y],j)=>{let a=level(i,j);if(!a)return;g.globalAlpha=a*.32;let b=g.createRadialGradient(x,y,1,x,y,21);b.addColorStop(0,colors[i]);b.addColorStop(1,colors[i]+'00');rect(g,x-21,y-21,42,42,b)});g.restore()
+ }else if(view===1){fill(g,l.p,'#3c3431');leds(g,l,i)}
+ else{flange(g,l,view===3);if(view===3){fill(g,l.p,'#7e968c');leds(g,l,i)}else{
+ l.d.forEach(([x,y])=>{dot(g,x,y,5,'#f2eee0');for(let dx of [-2,2])for(let dy of [-2.4,0,2.4])rect(g,x+dx-1.3,y+dy-.65,2.6,1.3,'#9b7955')})}}
+ });g.restore();$('#slider').value=Math.round(progress*1000);
+ $('#step').textContent=s.letters.reduce((n,l,i)=>n+l.d.filter((_,j)=>level(i,j)>0).length,0)+' / '+s.n+' LED';
+}
+function part(){
+ let s=sets[ind],l=s.letters[selected],g=$('#part').getContext('2d'),[x,y,X,Y]=l.b,k=Math.min(750/(X-x+22),715/(Y-y+42));g.resetTransform();g.clearRect(0,0,820,760);g.translate(410,380);g.scale(k,k);g.translate(-(x+X)/2,-(y+Y)/2);flange(g,l,true);fill(g,l.p,'#a2b9b7');leds(g,l,selected,true);g.lineWidth=.35;g.strokeStyle='#ab7040';g.setLineDash([1.2,.7]);g.stroke(l.p);
+ $('#stats').textContent=l.k+'　·　'+l.d.length+' LED　·　2 otwory Ø3,4 mm';
+ $('#detail').textContent='Przerywana linia wyznacza wycięcie w drewnie. Numery pokazują kolejność w animacji. Uszka Ø13 mm, otwory pod wkręty do ustalenia po próbie.'
+}
+function section(){
+ const s=sets[ind],a=10.9*s.w/736.5/2,inside=ind===0,b=inside?a-.3:a+4,z=inside?15:29;
+ let v='<svg viewBox="0 0 490 264" role="img" aria-label="Przekrój przez pionową kreskę litery L"><g transform="translate(245 40) scale(5.2)">';
+ function box(x,y,w,h,color){v+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+color+'"/>'}
+ for(let i of [-1,1]){
+ box(i<0?-27:a,0,27-a,25,'#c38f5b');
+ if(inside)box(i<0?-b:b-1.2,z-1,1.2,26-z,'#558e87');
+ else box(i<0?-b:b-1.6,25,1.6,7,'#558e87');
+ box(i<0?-a-4:a+2.4,25,1.6,.6,'#ffd392');
+ box(i<0?-a-4:5.25,z+2, a+4-5.25,2,'#90bdb3');
+ if(inside)box(i<0?-a-4:a-1.5,25.6,5.5,2,'#90bdb3');
+ }
+ box(-a,0,2*a,2.5,'#fff6dd');v+='<path d="M-2.5 '+z+'L'+(-a)+' 2.5H'+a+'L2.5 '+z+'Z" fill="#61f7da" opacity=".22"/>';
+ box(-5,z+1.6,10,1.4,'#eee8d8');box(-2.5,z,5,1.6,'#45e2c9');
+ v+='</g>';for(let [x,y,msg] of [[245,24,'Front　·　żywica 2,5 mm'],[47,101,'Dąb'],[47,121,'25 mm'],[443,97,'Otwór'],[443,117,(a*2).toFixed(1)+' mm'],[245,241,'Tył　·　dostęp do lutowania']])v+='<text x="'+x+'" y="'+y+'" font-size="15" font-family="system-ui" text-anchor="middle" fill="#e6ded2">'+msg+'</text>';
+ $('#cross').innerHTML=v+'</svg>';
+ $('#type').textContent=inside?'Wkładka w desce · przekrój L':'Obudowa za deską · przekrój L';
+ $('#desc').textContent=inside?'Założona odległość od LED do żywicy 12,5 mm. Wkładka ma po 0,3 mm luzu przy drewnie. Kołnierz opiera się o tył deski.':'Założona odległość od LED do żywicy 26,5 mm. Ścianka 1,6 mm i nieprzezroczysta uszczelka pod rantem oddzielają sąsiednie komory. Obudowa wystaje po 4 mm poza obrys litery, dodatkowo dochodzą uszka.';
+ $('#gap').textContent='Najmniejsza przerwa między obudowami z uszkami　'+s.gap.toFixed(2).replace('.',',')+' mm'
+}
+function refresh(){
+ let s=sets[ind];$('#spec').textContent='Deska '+s.W/10+' × '+s.H/10+' × 2,5 cm　 •　 napis '+s.w/10+' cm　 •　 '+s.n+' LED';
+ $('#side').textContent=view>=2?'Od tyłu • odbicie lustrzane':'Od frontu';
+ $('#legend').textContent=['Światło rozproszone w żywicy. Jasność jest umowna.','Prześwietlenie deski. Każdy okrąg to jedno gniazdo, a środek wskazuje diodę.','Płytki od strony pól lutowniczych. Przewody pominięto.','Prześwietlenie obudów od tyłu. Ciemny obrys wyznacza uszka, zielony pas to rant.'][view];
+ for(let [q,n] of [['#sizes',ind],['#views',view]])document.querySelectorAll(q+' button').forEach((el,i)=>el.setAttribute('aria-pressed',i===n));
+ part();section();draw()
+}
+$('#letter').innerHTML=sets[0].letters.map(l=>'<option>'+l.k+'</option>').join('');$('#letter').selectedIndex=selected;
+document.querySelectorAll('#sizes button').forEach((b,i)=>b.onclick=()=>{ind=i;refresh()});
+document.querySelectorAll('#views button').forEach((b,i)=>b.onclick=()=>{view=i;refresh()});
+$('#letter').onchange=e=>{selected=e.target.selectedIndex;refresh()};$('#mode').onchange=()=>{progress=0;refresh()};
+$('#scale').onchange=draw;
+function pause(b){playing=!b;$('#pause').textContent=b?'Wznów':'Pauza'}
+$('#pause').onclick=()=>pause(playing);$('#slider').oninput=e=>{pause(true);progress=e.target.value/1000;draw()};
+function frame(t){if(t-last>42){if(playing&&view!==2&&$('#mode').selectedIndex<2){progress=(progress+Math.min(.25,(t-last)/1000)/12)%1;draw()}last=t}requestAnimationFrame(frame)}
+wood.onload=()=>{refresh();window.loaded=true;if(!location.hash)requestAnimationFrame(frame)};
+wood.src='data:image/jpeg;base64,WOOD_HERE'
+</script></html>
