@@ -34,13 +34,22 @@ for name in sys.argv[1:] or ['O2', 'A7']:
     l = f.read_letters()[name]
     r = f.layout(l)
     pts = l['leds']
-    wall = min(math.dist(a, b) for a, b in combinations(pts, 2)) - f.SOCKET - f.NOTCH
+    wall = min(math.dist(a, b) for a, b in combinations(pts, 2)) - f.SOCKET
     edge = min(r['cavity'].boundary.distance(Point(p)) for p in pts) - f.SOCKET / 2
     led = [f.placed(box(-2.5, -2.5, 2.5, 2.5), p, a) for p, a in zip(pts, r['angles'])]
     assert wall > .9 and edge > .5, (wall, edge)
     assert all(r['channel'].contains(g) for g in led), 'LED covered by the frame'
     assert r['spot_room'] > f.CABLE / 2 - 1.5, r['spot_room']
     assert len(r['ribs']) == sum(4 if i.area > 1000 else 3 for i in l['islands'])
+    open_back = r['pockets'].union(r['grooves'])
+    links = f.wires(pts, r['angles'])
+    for i, (p, a) in enumerate(zip(pts, r['angles']), 1):
+        for net, row, g in f.pads(p, a):
+            assert r['pockets'].contains(g.buffer(.4)), (name, 'pad covered', i, net, row)
+    for i, w in enumerate(links, 1):
+        assert not any(a.crosses(b) for a, b in combinations(w.values(), 2)), (name, 'wires cross', i)
+    over = [i for i, w in enumerate(links, 1) if not all(open_back.buffer(.01).contains(q.buffer(.65)) for q in w.values())]
+    span = [q.length for w in links for q in w.values()]
     lens = r['stroke'].buffer(f.SEAT - f.SEAT_GAP)
     assert r['stroke'].buffer(f.SEAT).contains(lens)
     parts = {k: trimesh.load(f.ROOT / 'stl' / f'{name}-{k}.stl') for k in ('Ramka', 'Pokrywa', 'Atrapa', 'Mleczna')}
@@ -63,3 +72,4 @@ for name in sys.argv[1:] or ['O2', 'A7']:
             hold.append(volume(parts['Ramka'], m))
     assert min(hold) > .1, (name, 'module not held', min(hold))
     print('OK', name, f'socket wall {wall:.2f}, cap wall gap {edge:.2f}, cable spot room {r["spot_room"]:.2f}, ribs {len(r["ribs"])}, tab contact {min(hold) / .3:.2f} mm2')
+    print('   ', name, f'wire pad to pad {min(span):.1f}-{max(span):.1f} mm, links not fully inside the grooves: {over}')

@@ -19,8 +19,8 @@ Każda część po jednej sztuce, bez podpór, w położeniu z pliku. Warstwa 0,
 
 ## Składanie
 
-1. Wciśnij płytki od tyłu ramki. Dioda patrzy w stronę deski, płytka opiera się na czterech ząbkach. Nacięcie na brzegu gniazda wskazuje stronę Din. Przyklej punktowo na brzegu dopiero po teście.
-2. Lutuj według arkusza 1:1: [O2](O2-lutowanie-A4.pdf), [A7](A7-lutowanie-A4.pdf). Kolejność diod jest nowa i pochodzi z [order-800.csv](order-800.csv), a nie z `simulation/output/800-LED.csv`.
+1. Wciśnij płytki od tyłu ramki. Dioda patrzy w stronę deski, płytka opiera się na czterech ząbkach. Obróć ją tak, żeby strzałka na ramce szła od Din do Dout. Kropka oznacza pierwszą diodę. Przyklej punktowo na brzegu dopiero po teście.
+2. Lutuj od tyłu według arkusza 1:1: [O2](O2-lutowanie-A4.pdf), [A7](A7-lutowanie-A4.pdf). Oba rzędy pól (Din i Dout) są odsłonięte, a między gniazdami jest kanalik na trzy przewody. Pola pobiel przed włożeniem płytki, żeby krócej grzać przy plastiku. Kolejność diod jest nowa i pochodzi z [order-800.csv](order-800.csv), a nie z `simulation/output/800-LED.csv`.
 3. Przełóż kabel przez otwór Ø6,5 mm w pokrywie. Opaska na kablu od środka chroni luty przed wyrwaniem.
 4. Złóż pokrywę, ramkę, ciemną uszczelkę 0,6 mm i atrapę. Skręć dwiema śrubami M3 × 25 z nakrętkami. Mleczną płytkę połóż na stopniu od frontu.
 
@@ -30,6 +30,8 @@ Każda część po jednej sztuce, bez podpór, w położeniu z pliku. Warstwa 0,
 - Od diody do mlecznej płytki jest ok. 27,9 mm przy desce 25 mm.
 - Obrys i otwory na wkręty są takie same jak w starych modelach, więc odstępy między literami się nie zmieniają.
 - Kanał światła powtarza kształt wycięcia z zapasem 0,8 mm na stronę. Drewno między kreskami i zamknięte środki mają pełne oparcie w ramce.
+- Pola lutownicze leżą ok. 0,6 mm poniżej tyłu ramki. Między sąsiednimi płytkami przewód ma 6–12 mm. Nad nimi pokrywa zostawia 5 mm.
+- Położenie pól odczytano ze zdjęcia #1797 w HobbyLab Hub.
 - Grubość PCB przyjęto 1,2 mm, a średnicę 9,5–10 mm. To założenia ze zdjęcia i opisu aukcji.
 
 Atrapa ma cienkie żebra trzymające zamknięty środek litery. Leżą przy ramce, między diodami, i mogą dać lekki cień, którego w desce nie będzie.

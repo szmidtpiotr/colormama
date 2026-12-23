@@ -29,18 +29,25 @@ for name in sys.argv[1:] or ['O2', 'A7']:
     draw(r['pockets'], 'fill="#fff" stroke="#126f70" stroke-width=".3"')
     c = r['spot']
     o.append(f'<circle cx="{X(c.x):.2f}" cy="{Y(c.y):.2f}" r="{f.CABLE / 2}" fill="none" stroke="#b3472b" stroke-width=".4" stroke-dasharray="1 .7"/>')
-    for a, b in zip(l['leds'], l['leds'][1:]):
-        n = math.dist(a, b)
-        ux, uy = (b[0] - a[0]) / n, (b[1] - a[1]) / n
-        o.append(f'<line x1="{X(a[0] + ux * 3.4):.2f}" y1="{Y(a[1] + uy * 3.4):.2f}" x2="{X(b[0] - ux * 3.9):.2f}" y2="{Y(b[1] - uy * 3.9):.2f}" stroke="#b3472b" stroke-width=".7" marker-end="url(#a)"/>')
-    for i, (x, y) in enumerate(l['leds'], 1):
-        text(X(x), Y(y) + 1.5, i, 4.2, 'text-anchor="middle" font-weight="bold"')
+    draw(r['grooves'].difference(r['pockets']), 'fill="#dfe6e6"')
+    draw(r['arrows'], 'fill="#16333d"')
+    color = {'-': '#222', 'D': '#1c8f3c', '+': '#d02a1e'}
+    for p, a in zip(l['leds'], r['angles']):
+        for net, _, g in f.pads(p, a):
+            draw(g, f'fill="{color[net]}" fill-opacity=".45"')
+    for link in f.wires(l['leds'], r['angles']):
+        for net, g in link.items():
+            (x0, y0), (x1, y1) = g.coords
+            o.append(f'<line x1="{X(x0):.2f}" y1="{Y(y0):.2f}" x2="{X(x1):.2f}" y2="{Y(y1):.2f}" stroke="{color[net]}" stroke-width=".6" stroke-linecap="round"/>')
+    for i, (p, a) in enumerate(zip(l['leds'], r['angles']), 1):
+        o.append(f'<circle cx="{X(p[0]):.2f}" cy="{Y(p[1]):.2f}" r="1.75" fill="#fff"/>')
+        text(X(p[0]), Y(p[1]) + .95, i, 2.6, 'text-anchor="middle" font-weight="bold"')
     text(15, 18, f'{name}  •  lutowanie od tyłu  •  {len(l["leds"])} LED', 6)
     for i, t in enumerate([
-            'Skala 1:1, druk 100%. Strzałka biegnie od Dout do Din następnej płytki.',
-                           'Nacięcie na brzegu gniazda wskazuje stronę Din.',
-                           'Plus łącz z plusem, minus z minusem, tak samo po obu stronach płytki.',
-                           'Czerwony przerywany okrąg to otwór w pokrywie na kabel: 5 V, GND, Din, Dout.']):
+'Skala 1:1, druk 100%. Strzałka na ramce pokazuje kierunek Din → Dout, kropka to pierwsza dioda.',
+            'Czarny: minus (GND). Zielony: dane, z Dout do Din następnej płytki. Czerwony: plus (5 V).',
+            'Przed wklejeniem sprawdź napisy na płytce, bo położenie plusa i minusa odczytano ze zdjęcia.',
+            'Czerwony przerywany okrąg to otwór w pokrywie na kabel: 5 V, GND, Din, Dout.']):
         text(15, 27 + 6 * i, t, 3.6)
     y0 = oy + h + 22
     if y0 < 262:

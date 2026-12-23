@@ -23,7 +23,11 @@ POCKET = 1.8         # pocket depth, PCB sits below the back face
 TAB_IN = 4.1         # inner radius of the four tabs holding the PCB edge
 TAB_W = 1.6
 TAB_H = 0.8
-NOTCH = 0.5          # small notch marking the Din side
+PAD = 2.1            # solder pads sit at +-PAD along and across the module (photo of #1797)
+PAD_L, PAD_W = 2.7, 1.25
+GROOVE_W = 6.4       # groove for three wires between neighbouring sockets
+GROOVE_H = 0.8
+ARROW_H = 0.4        # engraved arrow from Din to Dout
 
 # Frame between the modules and the back of the board
 WALL_H = 5.6         # light channel height
@@ -98,21 +102,69 @@ def layout(l):
     holes = unary_union([circle(x, y, 2 * r) for x, y, r in l['mounts']])
     angles = directions(l['leds'])
     pockets = unary_union([
-        circle(*p, SOCKET).union(placed(box(-SOCKET / 2 - NOTCH, -.5, 0, .5), p, a))
-        for p, a in zip(l['leds'], angles)])
+        circle(*p, SOCKET) for p in l['leds']])
+    grooves = unary_union([
+        LineString([a, b]).buffer(GROOVE_W / 2, cap_style='flat')
+        for a, b in zip(l['leds'], l['leds'][1:]) if math.dist(a, b) < 16])
     tab = box(TAB_IN, -TAB_W / 2, SOCKET / 2 + .3, TAB_W / 2)
     windows = unary_union([
         circle(*p, SOCKET).difference(unary_union([placed(tab, p, a + 45 + 90 * k) for k in range(4)]))
         for p, a in zip(l['leds'], angles)])
+    arrows = unary_union(arrow_marks(l, angles, pockets.union(grooves)))
     cavity = l['outer'].buffer(RIM - CAP_WALL).difference(
         unary_union([circle(x, y, 13) for x, y, _ in l['mounts']]))
     free = cavity.buffer(-1).difference(unary_union([circle(*p, SOCKET - 3) for p in l['leds']]))
     parts = free.geoms if hasattr(free, 'geoms') else [free]
     spot = max((polylabel(p, .1) for p in parts), key=lambda q: free.boundary.distance(q))
     ears = l['shell'].difference(l['outer'].buffer(RIM + .01))
-    return dict(stroke=stroke, holes=holes, angles=angles, pockets=pockets, windows=windows,
+    return dict(stroke=stroke, holes=holes, angles=angles, pockets=pockets, windows=windows, grooves=grooves, arrows=arrows,
                 channel=stroke.buffer(CHANNEL), cavity=cavity, spot=spot, ears=ears,
                 spot_room=free.boundary.distance(spot), ribs=ribs(l, stroke))
+
+
+def arrow_marks(l, angles, busy):
+    """One arrow per socket pointing from Din to Dout, plus a dot at the first LED."""
+    solid = l['outer'].buffer(RIM - .8).difference(busy.buffer(.4))
+    out = []
+    for i, (p, a) in enumerate(zip(l['leds'], angles)):
+        spots = []
+        for side in (1, -1):
+            for k in range(0, 61, 2):
+                for sign in (1, -1):
+                    t = math.radians(sign * k)
+                    d = SOCKET / 2 + 1.7
+                    c = (d * math.sin(t), side * d * math.cos(t))
+                    mark = Polygon([(-1.2, -1.1), (1.2, 0), (-1.2, 1.1)])
+                    shape = placed(translate(mark, *c), p, a)
+                    if solid.contains(shape) and all(shape.distance(q) > .5 for q in out):
+                        spots.append((k, shape, side))
+        assert spots, ('no room for arrow', i + 1)
+        k, shape, side = min(spots, key=lambda q: q[0])
+        out.append(shape)
+        if i == 0:
+            dot = placed(Point(0, -side * (SOCKET / 2 + 1.7)).buffer(.9), p, a)
+            assert solid.contains(dot)
+            out.append(dot)
+    return out
+
+
+def pads(point, angle):
+    """Solder pads as (net, row, polygon). Front view: minus lies left of the Din-Dout direction."""
+    out = []
+    for row, x in (('in', -PAD), ('out', PAD)):
+        for net, y in (('-', PAD), ('D', 0), ('+', -PAD)):
+            out.append((net, row, placed(box(x - PAD_L / 2, y - PAD_W / 2, x + PAD_L / 2, y + PAD_W / 2), point, angle)))
+    return out
+
+
+def wires(leds, angles):
+    """Straight links between the facing pads of neighbouring modules."""
+    out = []
+    for i in range(len(leds) - 1):
+        a = {n: g for n, row, g in pads(leds[i], angles[i]) if row == 'out'}
+        b = {n: g for n, row, g in pads(leds[i + 1], angles[i + 1]) if row == 'in'}
+        out.append({n: LineString([a[n].centroid, b[n].centroid]) for n in a})
+    return out
 
 
 def ribs(l, stroke):
@@ -184,7 +236,9 @@ def build(l):
     bars = unary_union(r['ribs']) if r['ribs'] else Polygon()
     top = CAP_PLATE + CAP_SPACE
     parts = {
-        'Ramka': [(solid.difference(r['pockets']), 0, POCKET),
+        'Ramka': [(solid.difference(unary_union([r['pockets'], r['grooves'], r['arrows']])), 0, ARROW_H),
+                  (solid.difference(r['pockets'].union(r['grooves'])), ARROW_H, GROOVE_H),
+                  (solid.difference(r['pockets']), GROOVE_H, POCKET),
                   (solid.difference(r['windows']), POCKET, POCKET + TAB_H),
                   (solid.difference(r['channel']), POCKET + TAB_H, FRAME_H)],
         'Pokrywa': [(solid.difference(circle(r['spot'].x, r['spot'].y, CABLE)), 0, CAP_PLATE),
