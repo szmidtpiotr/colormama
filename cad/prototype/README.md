@@ -43,7 +43,10 @@ pip install cadquery ezdxf shapely trimesh manifold3d cairosvg
 python3 frames.py        # STL, z --step także STEP
 python3 check.py         # luzy, szczelność siatek, kolizje, oparcie płytek
 python3 wiring.py        # arkusze do lutowania
+python3 partdown.py DIR  # edytowalny model 3D (Partdown), ta sama geometria co STL
 sh preview.sh            # rendery, wymaga OpenSCAD i xvfb-run
 ```
+
+Zestaw można oglądać i komentować w artefakcie 3D Builds. Zmiany wymiarów zrobione tam trzeba przenieść do stałych w `frames.py` i wygenerować pliki ponownie.
 
 `frames.py` przyjmuje nazwy liter, np. `python3 frames.py M6`. Pliki STEP mają łącznie ok. 75 MB, dlatego nie ma ich w repo. Sprawdzono tylko geometrię. Nic nie było jeszcze drukowane.
