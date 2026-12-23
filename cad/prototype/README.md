@@ -36,6 +36,19 @@ Każda część po jednej sztuce, bez podpór, w położeniu z pliku. Warstwa 0,
 
 Atrapa ma cienkie żebra trzymające zamknięty środek litery. Leżą przy ramce, między diodami, i mogą dać lekki cień, którego w desce nie będzie.
 
+## DXF na frezarkę
+
+Litery na wylot w desce 25 mm, zgodne z ramkami. Milimetry, skala 1:1, X0 Y0 to środek napisu.
+
+- [FRONT](cnc/COLORMAMA-800-FRONT.dxf): frezowanie od frontu, napis czytelny. Bez otworów na wkręty.
+- [TYL](cnc/COLORMAMA-800-TYL.dxf): frezowanie od tyłu, napis w lustrze, z otworami pilotującymi. Użyj jednego z plików, nie obu.
+
+Warstwy: `LITERY` (frez wewnątrz linii), `SRODKI` (frez na zewnątrz linii, kawałek zachowaj), `WKRETY` (Ø2, głębokość 10 mm, tylko w TYL), `NIE_FREZOWAC` (obrys deski, punkt zerowy, opis). Kontury są gotowym kształtem bez korekty promienia, korektę włącz raz w CAM. Narożniki są przygotowane pod frez do Ø4 mm. Większy zostawi w nich więcej drewna.
+
+`python3 cnc.py` tworzy pliki, `python3 check_cnc.py stl` porównuje je z ramkami do druku. Nie frezuj deski przed udaną próbą ramek.
+
+![Podgląd](cnc/podglad.png)
+
 ## Odtworzenie
 
 ```sh
