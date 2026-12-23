@@ -1,0 +1,47 @@
+# Ramki próbne O i A (napis 80 cm)
+
+Zestaw do próby na stole, bez deski. Zastępuje modele `cad/stl/800/O2.stl` i `A7.stl`. Pozostałych liter jeszcze nie drukuj.
+
+![Zestaw](Zestaw.png)
+
+## Co wydrukować
+
+Najpierw [próbnik gniazd](../stl/gauge.stl). Gniazda w ramkach mają Ø10,5 mm. Jeśli płytka pasuje do innego otworu, zmień `SOCKET` w `frames.py` i wygeneruj pliki ponownie.
+
+| Część | O | A | Materiał |
+| --- | --- | --- | --- |
+| Ramka na diody | [O2-Ramka](stl/O2-Ramka.stl) | [A7-Ramka](stl/A7-Ramka.stl) | nieprzezroczysty, najlepiej ciemny |
+| Pokrywa | [O2-Pokrywa](stl/O2-Pokrywa.stl) | [A7-Pokrywa](stl/A7-Pokrywa.stl) | nieprzezroczysty |
+| Atrapa deski | [O2-Atrapa](stl/O2-Atrapa.stl) | [A7-Atrapa](stl/A7-Atrapa.stl) | nieprzezroczysty, jasny jak drewno |
+| Mleczna płytka | [O2-Mleczna](stl/O2-Mleczna.stl) | [A7-Mleczna](stl/A7-Mleczna.stl) | biały lub naturalny |
+
+Każda część po jednej sztuce, bez podpór, w położeniu z pliku. Warstwa 0,2 mm. Nie odwracaj i nie skaluj. Największa ma 91,6 × 120,6 mm.
+
+## Składanie
+
+1. Wciśnij płytki od tyłu ramki. Dioda patrzy w stronę deski, płytka opiera się na czterech ząbkach. Nacięcie na brzegu gniazda wskazuje stronę Din. Przyklej punktowo na brzegu dopiero po teście.
+2. Lutuj według arkusza 1:1: [O2](O2-lutowanie-A4.pdf), [A7](A7-lutowanie-A4.pdf). Kolejność diod jest nowa i pochodzi z [order-800.csv](order-800.csv), a nie z `simulation/output/800-LED.csv`.
+3. Przełóż kabel przez otwór Ø6,5 mm w pokrywie. Opaska na kablu od środka chroni luty przed wyrwaniem.
+4. Złóż pokrywę, ramkę, ciemną uszczelkę 0,6 mm i atrapę. Skręć dwiema śrubami M3 × 25 z nakrętkami. Mleczną płytkę połóż na stopniu od frontu.
+
+## Wymiary
+
+- Ramka ma 8,2 mm, pokrywa 7 mm. Razem 15,2 mm za deską, plus uszczelka.
+- Od diody do mlecznej płytki jest ok. 27,9 mm przy desce 25 mm.
+- Obrys i otwory na wkręty są takie same jak w starych modelach, więc odstępy między literami się nie zmieniają.
+- Kanał światła powtarza kształt wycięcia z zapasem 0,8 mm na stronę. Drewno między kreskami i zamknięte środki mają pełne oparcie w ramce.
+- Grubość PCB przyjęto 1,2 mm, a średnicę 9,5–10 mm. To założenia ze zdjęcia i opisu aukcji.
+
+Atrapa ma cienkie żebra trzymające zamknięty środek litery. Leżą przy ramce, między diodami, i mogą dać lekki cień, którego w desce nie będzie.
+
+## Odtworzenie
+
+```sh
+pip install cadquery ezdxf shapely trimesh manifold3d cairosvg
+python3 frames.py        # STL, z --step także STEP
+python3 check.py         # luzy, szczelność siatek, kolizje, oparcie płytek
+python3 wiring.py        # arkusze do lutowania
+sh preview.sh            # rendery, wymaga OpenSCAD i xvfb-run
+```
+
+`frames.py` przyjmuje nazwy liter, np. `python3 frames.py M6`. Pliki STEP mają łącznie ok. 75 MB, dlatego nie ma ich w repo. Sprawdzono tylko geometrię. Nic nie było jeszcze drukowane.
