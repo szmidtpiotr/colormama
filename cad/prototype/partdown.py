@@ -1,7 +1,8 @@
 """Export the prototype set as editable Partdown files for the 3D Builds viewer.
 
 Uses the same constants and layout as frames.py, so both describe one geometry.
-Run: python3 partdown.py OUTPUT_DIR
+Run: python3 partdown.py OUTPUT_DIR            O and A bench set with a board dummy
+     python3 partdown.py OUTPUT_DIR --board    whole sign: letters cut through a real board
 """
 import sys
 from pathlib import Path
@@ -11,6 +12,7 @@ import ezdxf
 import frames as f
 
 LABELS = {'O2': ('o', 'O'), 'A7': ('a', 'A')}
+BOARD_SIZE = (1000, 335)   # shortened oak board, live edge on both long sides
 SPACING = 110        # A stands this far to the right of O
 PCB_D, PCB_T = 10.0, 1.2
 PLACE = 'frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])'
@@ -184,6 +186,89 @@ def leds(key, title, l, r):
     return out + ['', '  ' + PLACE, '}']
 
 
+def wavy_edge(x0, x1, y, phase):
+    steps = 14
+    return [(x0 + (x1 - x0) * i / steps, y + 3 * f.math.sin(i * 1.7 + phase) + 2 * f.math.sin(i * .6 + 2 * phase))
+            for i in range(steps + 1)]
+
+
+def sign_board(centre):
+    cx, cy = centre
+    w, h = BOARD_SIZE
+    low = wavy_edge(cx - w / 2, cx + w / 2, cy - h / 2, .4)
+    high = wavy_edge(cx + w / 2, cx - w / 2, cy + h / 2, 1.9)
+    return ['partdown 2', 'part "Deska" {', '  material "Oak" (density: 700 kg/m3)', '  color "#b98a55"', '  made by cnc_router',
+            '', length('board', f.BOARD, 15, 40, 'Grubość deski'), '',
+            '  // rough: linia oflisu jest umowna, deski nikt jeszcze nie zmierzył',
+            '  sketch board_plan on xy {',
+            f'    outline = path([{n(low[0][0])}, {n(low[0][1])}], spline({points(low[1:])}), line([{n(high[0][0])}, {n(high[0][1])}]), spline({points(high[1:])}))',
+            '  }', '  body = extrude(board_plan, board)',
+            '  // Litery frezowane na wylot; środki O, R i A zostają jako osobne kawałki',
+            '  sketch letter_plan on xy { letters = import("sign.dxf", layer: "STROKE") }',
+            '  letters = cut(letter_plan)', '', '  ' + PLACE, '}']
+
+
+def sign_resin():
+    return ['partdown 2', 'part "Żywica z białym pigmentem" {', '  material "Epoxy" (density: 1150 kg/m3)', '  color "#f6f3ea"',
+            '  made by cast', '', length('resin', f.RESIN, 1.5, 5, 'Grubość żywicy'), '',
+            '  // Wypełnia wycięte litery równo z frontem deski',
+            '  sketch plan on xy { letters = import("sign.dxf", layer: "STROKE") }',
+            '  layer = extrude(plan, resin)', '', '  ' + PLACE, '}']
+
+
+def sign_assembly(keys):
+    out = ['partdown 2', 'assembly "Szyld COLORMAMA w desce" {',
+           length('board', f.BOARD, 15, 40, 'Grubość deski'),
+           length('resin', f.RESIN, 1.5, 5, 'Grubość żywicy'),
+           length('socket', f.SOCKET, 9.8, 11.2, 'Średnica gniazda na płytkę'),
+           length('pocket', f.POCKET, 1, 3, 'Głębokość gniazda'),
+           length('tab_h', f.TAB_H, .4, 1.6, 'Grubość zaczepów pod płytką'),
+           length('wall_h', f.WALL_H, 3, 15, 'Wysokość kanału światła'),
+           length('space', f.CAP_SPACE, 3, 15, 'Miejsce na przewody'),
+           length('gasket', .6, 0, 2, 'Grubość pianki'), '',
+           f'  let plate = {n(f.CAP_PLATE)}', '  let front = pocket + tab_h + wall_h + gasket', '']
+
+    def put(body, args, x, y, z):
+        return [f'  use {body} = part("{body}.part", {args})',
+                f'  frame {body}_place = place(origin: [{n(x)}, {n(y)}, {z}], z: [0, 0, 1], x: [1, 0, 0])',
+                f'  joint {body}_joint = fixed({body}_place, {body}.seat, same_way: true)']
+    out += put('deska', 'board: board', 0, 0, 'front') + put('zywica', 'resin: resin', 0, 0, 'front + board - resin')
+    for key, x, y in keys:
+        out += put(f'{key}_ramka', 'socket: socket, pocket: pocket, tab_h: tab_h, wall_h: wall_h', x, y, '0')
+        out += put(f'{key}_diody', 'pocket: pocket', x, y, '0')
+        out += put(f'{key}_pokrywa', 'plate: plate, space: space', x, y, '-(plate + space)')
+    return out + ['}']
+
+
+def write(path, lines):
+    path.write_text('\n'.join(lines) + '\n')
+
+
+def export_sign(target):
+    letters = f.read_letters()
+    keys, strokes = [], []
+    for name, l in letters.items():
+        key, title = name.lower(), f'{name[0]} ({name[1]})'
+        r = f.layout(l)
+        write_dxf(target / f'{key}.dxf.txt', l, r)
+        for part, make in dict(ramka=frame, pokrywa=cap, diody=leds).items():
+            write(target / f'{key}_{part}.part.txt', make(key, title, l, r))
+        keys.append((key, *l['origin']))
+        strokes.append(f.translate(r['stroke'], *l['origin']))
+    text = f.unary_union(strokes)
+    x0, y0, x1, y1 = text.bounds
+    doc = ezdxf.new('R2010')
+    doc.units = ezdxf.units.MM
+    for p in f.polygons(text):
+        for ring in (p.exterior, *p.interiors):
+            doc.modelspace().add_lwpolyline(list(ring.coords)[:-1], close=True, dxfattribs={'layer': 'STROKE'})
+    doc.saveas(target / 'sign.dxf.txt')
+    write(target / 'deska.part.txt', sign_board(((x0 + x1) / 2, (y0 + y1) / 2)))
+    write(target / 'zywica.part.txt', sign_resin())
+    write(target / 'main.asm.txt', sign_assembly(keys))
+    print('OK sign', [round(v, 1) for v in text.bounds], len(f.polygons(text)), 'letters', target)
+
+
 def assembly():
     out = ['partdown 2', 'assembly "Ramki LED: O i A" {',
            length('apart', 0, 0, 60, 'Rozsunięcie części (0 = złożone)'),
@@ -213,6 +298,9 @@ def assembly():
 if __name__ == '__main__':
     target = Path(sys.argv[1])
     target.mkdir(parents=True, exist_ok=True)
+    if '--board' in sys.argv:
+        export_sign(target)
+        sys.exit()
     letters = f.read_letters()
     makers = dict(ramka=frame, pokrywa=cap, atrapa=dummy, mleczna=diffuser, diody=leds)
     for name, (key, title) in LABELS.items():

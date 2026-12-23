@@ -70,6 +70,7 @@ def read_letters():
         dx, dy = shell.bounds[:2]
         move = lambda g: translate(g, -dx, -dy)
         letters[name] = dict(
+            origin=(dx, dy),
             shell=move(shell).simplify(.02), outer=move(outer).simplify(.02),
             islands=[move(p).simplify(.02) for p in islands],
             leds=[(x - dx, y - dy) for x, y in points],
