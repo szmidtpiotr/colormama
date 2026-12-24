@@ -10,10 +10,11 @@ from pathlib import Path
 
 import cadquery as cq
 import ezdxf
+from matplotlib.font_manager import FontProperties
+from matplotlib.textpath import TextPath
 from shapely import LineString, Point, Polygon, box
-from shapely.affinity import rotate, translate
-from shapely.ops import polylabel, unary_union
-from shapely.prepared import prep
+from shapely.affinity import rotate, scale, translate
+from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT.parents[1] / 'simulation/output/800-montaz.dxf'
@@ -41,9 +42,8 @@ FRAME_H = POCKET + TAB_H + WALL_H
 CAP_PLATE = 2.0
 CAP_SPACE = 5.0
 CAP_WALL = 1.6
-CABLE = 6.5
 
-# Seat for a 3-pin straight JST XH header (#411), open to the rear.
+# Seats for 3-pin straight JST XH headers (#411), open to the rear: input, and output where another letter follows.
 # It fits the 10.2 x 6.19 mm seat of the printed gauge with some play, so the caps are slightly tighter.
 HEADER = 9.92, 5.9   # measured
 PLUG = 10.1, 6.09
@@ -51,6 +51,8 @@ PLUG_FLOOR = 1.2     # floor behind the header, takes the push of the plug
 PLUG_SKIN = 0.2      # closed first layer over the opening, prints as a clean bridge, cut out by hand
 PLUG_PINS = 8.0, 3.0 # opening for the pins with three AWG 22 wires already soldered on
 PLUG_WALL = 1.2
+OUTPUTS = 'C1', 'O2', 'O4', 'M6', 'M8'  # the other letters end their controller output
+PLUG_GAP = 1.5       # between the input and the output seat
 PLUG_MARK = 0.6      # depth of the engraved marks
 
 # Board dummy: 22.5 mm of empty cut-out plus a 2.5 mm diffuser seat
@@ -83,7 +85,7 @@ def read_letters():
         dx, dy = shell.bounds[:2]
         move = lambda g: translate(g, -dx, -dy)
         letters[name] = dict(
-            origin=(dx, dy),
+            origin=(dx, dy), chained=name in OUTPUTS,
             shell=move(shell).simplify(.02), outer=move(outer).simplify(.02),
             islands=[move(p).simplify(.02) for p in islands],
             leds=[(x - dx, y - dy) for x, y in points],
@@ -130,47 +132,69 @@ def layout(l):
     arrows = unary_union(arrow_marks(l, angles, mouths.union(grooves)))
     cavity = l['outer'].buffer(RIM - CAP_WALL).difference(
         unary_union([circle(x, y, 13) for x, y, _ in l['mounts']]))
-    free = cavity.buffer(-1).difference(unary_union([circle(*p, SOCKET - 3) for p in l['leds']]))
-    parts = free.geoms if hasattr(free, 'geoms') else [free]
-    spot = max((polylabel(p, .1) for p in parts), key=lambda q: free.boundary.distance(q))
     ears = l['shell'].difference(l['outer'].buffer(RIM + .01))
     return dict(stroke=stroke, holes=holes, angles=angles, pockets=pockets, mouths=mouths, windows=windows, grooves=grooves, arrows=arrows,
-                channel=stroke.buffer(CHANNEL), cavity=cavity, spot=spot, ears=ears,
-                plug=plug_seat(l, cavity, spot, holes, angles),
-                spot_room=free.boundary.distance(spot), ribs=ribs(l, stroke))
+                channel=stroke.buffer(CHANNEL), cavity=cavity, ears=ears,
+                plug=plug_seats(l, cavity, holes, angles), ribs=ribs(l, stroke))
 
 
-def plug_seat(l, cavity, spot, holes, angles):
-    """Place the connector seat in the cap, clear of solder pads and the cable hole."""
+def label(text, x, y, mirror, size=5.2):
+    """Bold text centred at x, y; mirrored text reads right on the face printed on the bed."""
+    shape = Polygon()
+    for ring in TextPath((0, 0), text, size=size, prop=FontProperties(family='DejaVu Sans', weight='bold')).to_polygons():
+        shape = shape.symmetric_difference(Polygon(ring).buffer(0))
+    x0, y0, x1, y1 = shape.bounds
+    shape = translate(shape, -(x0 + x1) / 2, -(y0 + y1) / 2)
+    return translate(scale(shape, -1, 1, origin=(0, 0)) if mirror else shape, x, y)
+
+
+def plug_seats(l, cavity, holes, angles):
+    """Place the input seat near the first module and the output seat, if any, near the last one, clear of the solder pads."""
     w, h = PLUG
     boss = box(-w / 2 - PLUG_WALL, -h / 2 - PLUG_WALL, w / 2 + PLUG_WALL, h / 2 + PLUG_WALL)
     pins = box(-PLUG_PINS[0] / 2, -PLUG_PINS[1] / 2, PLUG_PINS[0] / 2, PLUG_PINS[1] / 2)
     x, y = w / 2 + 2.2, h / 2 + 1.4
-    marks = unary_union([box(x - 1.3, -.4, x + 1.3, .4), box(x - .4, -1.3, x + .4, 1.3), box(-3, y - .4, 3, y + .4)])
+    signs = unary_union([box(x - 1.3, -.4, x + 1.3, .4), box(x - .4, -1.3, x + .4, 1.3), box(-3, y - .4, 3, y + .4)])
+    under = -h / 2 - 2.7
     busy = unary_union([g for p, a in zip(l['leds'], angles) for _, _, g in pads(p, a)])
-    room = cavity.buffer(.3).difference(spot.buffer(CABLE / 2 + .8))
-    plate = l['shell'].difference(holes.union(spot.buffer(CABLE / 2))).buffer(-.8)
-    prep(room), prep(plate)
+    plate = l['shell'].difference(holes).buffer(-.8)
+    room = cavity.buffer(.3)
+    hull = lambda g: g.convex_hull if g.geom_type == 'Polygon' else unary_union([q.convex_hull for q in g.geoms])
 
-    def score(q):
-        px, py, a = q
-        if not room.contains(Point(px, py)) or not room.contains(placed(boss, (px, py), a)):
-            return -1
-        if not plate.contains(placed(marks, (px, py), a)):
-            return -1
-        # up to 6 mm of clearance counts, then a short lead to the first LED wins
-        return min(placed(pins, (px, py), a).distance(busy), 6) - .01 * math.dist((px, py), l['leds'][0])
+    def search(marks, led, room, plate):
+        room, plate, rough = room.buffer(-.05).simplify(.05), plate.buffer(-.05).simplify(.05), hull(marks)
 
-    x0, y0, x1, y1 = room.bounds
-    best = max(((px, py, a) for px in range(int(x0), int(x1) + 1, 2) for py in range(int(y0), int(y1) + 1, 2)
-                for a in range(0, 360, 30)), key=score)
-    for step, turn in ((1, 10), (.5, 5), (.25, 5)):
-        best = max(((best[0] + i * step, best[1] + j * step, best[2] + k * turn)
-                    for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1)), key=score)
-    assert score(best) > -1, 'no room for the connector'
-    at = lambda g: placed(g, best[:2], best[2])
-    return dict(place=best, body=at(box(-w / 2, -h / 2, w / 2, h / 2)), boss=at(boss), pins=at(pins), marks=at(marks),
-                room=at(pins).distance(busy))
+        def score(q):
+            px, py, a = q
+            if not room.contains(Point(px, py)) or not room.contains(placed(boss, (px, py), a)):
+                return -1
+            if not plate.contains(placed(rough, (px, py), a)):
+                return -1
+            # up to 6 mm of clearance counts, then a short lead to the module wins
+            return min(placed(pins, (px, py), a).distance(busy), 6) - .01 * math.dist((px, py), led)
+
+        x0, y0, x1, y1 = room.bounds
+        grid = [(px, py, a) for px in range(int(x0), int(x1) + 1, 2) for py in range(int(y0), int(y1) + 1, 2)
+                for a in range(0, 360, 30)]
+        best = max(grid, key=score)
+        for step, turn in ((1, 10), (.5, 5), (.25, 5)):
+            best = max(((best[0] + i * step, best[1] + j * step, best[2] + k * turn)
+                        for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1)), key=score)
+        assert score(best) > -1, 'no room for the connector'
+        return best
+
+    ins, outs = (signs.union(label(t, 0, under, True, 4.4)) for t in ('IN', 'OUT'))
+    first = search(ins, l['leds'][0], room, plate)
+    places, marked = [first], [placed(ins, first[:2], first[2])]
+    if l['chained']:
+        taken = placed(boss.union(ins), first[:2], first[2]).buffer(PLUG_GAP)
+        second = search(outs, l['leds'][-1], room.difference(taken), plate.difference(taken))
+        places.append(second)
+        marked.append(placed(outs, second[:2], second[2]))
+    at = lambda g: unary_union([placed(g, q[:2], q[2]) for q in places])
+    return dict(places=places, body=at(box(-w / 2, -h / 2, w / 2, h / 2)), boss=at(boss), pins=at(pins),
+                marks=unary_union(marked),
+                room=[placed(pins, q[:2], q[2]).distance(busy) for q in places])
 
 
 def arrow_marks(l, angles, busy):
@@ -286,15 +310,14 @@ def build(l):
     ears = shell.difference(holes)
     bars = unary_union(r['ribs']) if r['ribs'] else Polygon()
     top = CAP_PLATE + CAP_SPACE
-    back = solid.difference(circle(r['spot'].x, r['spot'].y, CABLE))
     parts = {
         'Ramka': [(solid.difference(unary_union([r['mouths'], r['grooves'], r['arrows']])), 0, ARROW_H),
                   (solid.difference(r['pockets'].union(r['grooves'])), ARROW_H, GROOVE_H),
                   (solid.difference(r['pockets']), GROOVE_H, POCKET),
                   (solid.difference(r['windows']), POCKET, POCKET + TAB_H),
                   (solid.difference(r['channel']), POCKET + TAB_H, FRAME_H)],
-        'Pokrywa': [(back.difference(r['plug']['body'].union(r['plug']['marks'])), 0, PLUG_MARK),
-                    (back.difference(r['plug']['body']), PLUG_MARK, CAP_PLATE),
+        'Pokrywa': [(solid.difference(r['plug']['body'].union(r['plug']['marks'])), 0, PLUG_MARK),
+                    (solid.difference(r['plug']['body']), PLUG_MARK, CAP_PLATE),
                     (r['plug']['boss'], CAP_PLATE, CAP_PLATE + PLUG_SKIN),
                     (r['plug']['boss'].difference(r['plug']['pins']), CAP_PLATE + PLUG_SKIN, CAP_PLATE + PLUG_FLOOR),
                     (solid.difference(r['cavity']), CAP_PLATE, top)],

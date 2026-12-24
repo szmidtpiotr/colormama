@@ -109,28 +109,28 @@ def mounts(l):
             '  screw_holes = cut(screw_plan)')
 
 
-def turned(r, w, h):
-    x, y, a = r['plug']['place']
-    return f'move(turn(rect({w}, {h}), {n(a)} deg), by: [{n(x)}, {n(y)}])'
+def seats(r, w, h):
+    """The same rectangle at every connector seat, as numbered sketch shapes."""
+    return [f'    s{i} = move(turn(rect({w}, {h}), {n(a)} deg), by: [{n(x)}, {n(y)}])'
+                     for i, (x, y, a) in enumerate(r['plug']['places'])]
 
 
 def header(key, title, l, r):
-    """Bought 3-pin XH header in the cap, in cap coordinates."""
-    out = ['partdown 2', f'part "Złącze {title}" {{', '  material "PA66" (density: 1140 kg/m3)', '  color "#f4f1e4"', '  bought',
+    """Bought 3-pin XH headers in the cap, in cap coordinates."""
+    lines = lambda w, h: seats(r, w, h) + ['  }']
+    out = ['partdown 2', f'part "Złącza {title}" {{', '  material "PA66" (density: 1140 kg/m3)', '  color "#f4f1e4"', '  bought',
            '  designation "XH 3-pin, część #411"', '', length('plate', f.CAP_PLATE, 1.2, 4, 'Grubość pokrywy'), '',
            '  // rough: obrys jak JST XH, potwierdzony próbnikiem, wysokość i piny z karty JST XH',
-           f'  sketch shell_plan on xy(plate) {{ outline = {turned(r, *map(n, f.HEADER))} }}',
-           '  body = extrude(shell_plan, 7, down: true)',
-           f'  sketch hollow_plan on xy(plate - 1.3) {{ hollow = {turned(r, n(f.HEADER[0] - 1.6), n(f.HEADER[1] - 1.6))} }}',
-           '  hollow = cut(hollow_plan, depth: 5.7)']
-    x, y, a = r['plug']['place']
-    pins = [f.placed(f.Point(d, 0), (x, y), a) for d in (-2.5, 0, 2.5)]
+           '  sketch shell_plan on xy(plate) {'] + lines(*map(n, f.HEADER)) + [
+           '  body = extrude(shell_plan, 7, down: true)', '  sketch hollow_plan on xy(plate - 1.3) {'] + lines(
+           n(f.HEADER[0] - 1.6), n(f.HEADER[1] - 1.6)) + ['  hollow = cut(hollow_plan, depth: 5.7)']
+    pins = [(f.placed(f.Point(d, 0), (x, y), a), a) for x, y, a in r['plug']['places'] for d in (-2.5, 0, 2.5)]
     out += ['  sketch pin_plan on xy(plate - 1.3) {']
-    out += [f'    p{i} = move(turn(rect(0.64, 0.64), {n(a)} deg), by: [{n(q.x)}, {n(q.y)}])' for i, q in enumerate(pins)]
+    out += [f'    p{i} = move(turn(rect(0.64, 0.64), {n(a)} deg), by: [{n(q.x)}, {n(q.y)}])' for i, (q, a) in enumerate(pins)]
     out += ['  }', '  pins = extrude(pin_plan, 4.7, down: true)',
             '  // Końce do lutowania; na wysokości błonki 0,2 mm, którą się wycina, pinów nie pokazano',
             f'  sketch tail_plan on xy(plate + {n(f.PLUG_SKIN)}) {{']
-    out += [f'    t{i} = move(turn(rect(0.64, 0.64), {n(a)} deg), by: [{n(q.x)}, {n(q.y)}])' for i, q in enumerate(pins)]
+    out += [f'    t{i} = move(turn(rect(0.64, 0.64), {n(a)} deg), by: [{n(q.x)}, {n(q.y)}])' for i, (q, a) in enumerate(pins)]
     out += ['  }', f'  tails = extrude(tail_plan, {n(3.4 - f.PLUG_SKIN)})']
     return out + ['', '  ' + PLACE, '}']
 
@@ -140,7 +140,6 @@ def cap(key, title, l, r):
     out += [length('plate', f.CAP_PLATE, 1.2, 4, 'Grubość pokrywy'),
             length('space', f.CAP_SPACE, 3, 15, 'Miejsce na przewody'),
             length('wall', f.CAP_WALL, 1.2, 3, 'Grubość ścianki'),
-            length('cable', f.CABLE, 3, 10, 'Otwór na kabel'),
             length('plug_w', f.PLUG[0], 9, 12, 'Gniazdo złącza, długość'),
             length('plug_h', f.PLUG[1], 5, 8, 'Gniazdo złącza, szerokość'), '',
             '  // Płyta z tyłu litery',
@@ -152,18 +151,15 @@ def cap(key, title, l, r):
             f'    posts = repeat(circle(d: 13), at: {points([(x, y) for x, y, _ in l["mounts"]])})',
             f'    outline = offset(letter, {n(f.RIM)} - wall) - posts', '  }',
             '  wire_space = cut(space_plan, depth: space)',
-            '  // Wyjście kabla',
-            f'  sketch cable_plan on xy {{ hole = circle(d: cable, center: [{n(r["spot"].x)}, {n(r["spot"].y)}]) }}',
-            '  cable_hole = cut(cable_plan)',
-            '  // Gniazdo na złącze XH 3-pin, otwarte od tyłu; cienka błonka nad otworem do wycięcia nożykiem',
+            '  // Gniazda na złącza XH 3-pin, otwarte od tyłu; cienka błonka nad otworem do wycięcia nożykiem',
             '  sketch plug_boss_plan on xy(plate) {',
-            f'    boss = {turned(r, "plug_w + " + n(2 * f.PLUG_WALL), "plug_h + " + n(2 * f.PLUG_WALL))}', '  }',
+            *seats(r, "plug_w + " + n(2 * f.PLUG_WALL), "plug_h + " + n(2 * f.PLUG_WALL)), '  }',
             f'  plug_boss = extrude(plug_boss_plan, {n(f.PLUG_FLOOR)})',
-            f'  sketch plug_plan on xy(plate) {{ seat = {turned(r, "plug_w", "plug_h")} }}',
+            '  sketch plug_plan on xy(plate) {', *seats(r, 'plug_w', 'plug_h'), '  }',
             '  plug_seat = cut(plug_plan, depth: plate)',
-            f'  sketch pin_plan on xy(plate + {n(f.PLUG_FLOOR)}) {{ slot = {turned(r, *map(n, f.PLUG_PINS))} }}',
+            f'  sketch pin_plan on xy(plate + {n(f.PLUG_FLOOR)}) {{', *seats(r, *map(n, f.PLUG_PINS)), '  }',
             f'  pin_slot = cut(pin_plan, depth: {n(f.PLUG_FLOOR - f.PLUG_SKIN)})',
-            '  // Plus przy pinie 5 V, kreska po stronie wycięć w złączu',
+            '  // Plus przy pinie 5 V, kreska po stronie wycięć w złączu, napisy IN i OUT',
             f'  sketch mark_plan on xy({n(f.PLUG_MARK)}) {{ marks = import("{key}.dxf", layer: "MARKS") }}',
             f'  marks = cut(mark_plan, depth: {n(f.PLUG_MARK)})',
             '  // Otwory na śruby M3', mounts(l), '', BED.format('body'), '  ' + PLACE, '}']

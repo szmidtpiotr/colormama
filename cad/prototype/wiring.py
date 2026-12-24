@@ -27,8 +27,9 @@ for name in sys.argv[1:] or ['O2', 'A7']:
     draw(l['shell'].difference(r['holes']), 'fill="#eef1f1" stroke="#16333d" stroke-width=".3"')
     draw(r['stroke'], 'fill="#fff3d6" stroke="#c9a86a" stroke-width=".2"')
     draw(r['pockets'], 'fill="#fff" stroke="#126f70" stroke-width=".3"')
-    c = r['spot']
-    o.append(f'<circle cx="{X(c.x):.2f}" cy="{Y(c.y):.2f}" r="{f.CABLE / 2}" fill="none" stroke="#b3472b" stroke-width=".4" stroke-dasharray="1 .7"/>')
+    draw(r['plug']['body'], 'fill="none" stroke="#b3472b" stroke-width=".4" stroke-dasharray="1 .7"')
+    for place, t in zip(r['plug']['places'], ('IN', 'OUT')):
+        text(X(place[0]), Y(place[1]) + 1, t, 2.8, 'text-anchor="middle" font-weight="bold"')
     draw(r['grooves'].difference(r['pockets']), 'fill="#dfe6e6"')
     draw(r['arrows'], 'fill="#16333d"')
     color = {'-': '#222', 'D': '#1c8f3c', '+': '#d02a1e'}
@@ -47,7 +48,7 @@ for name in sys.argv[1:] or ['O2', 'A7']:
 'Skala 1:1, druk 100%. Strzałka na ramce pokazuje kierunek Din → Dout, kropka to pierwsza dioda.',
             'Czarny: minus (GND). Zielony: dane, z Dout do Din następnej płytki. Czerwony: plus (5 V).',
             'Przed wklejeniem sprawdź napisy na płytce, bo położenie plusa i minusa odczytano ze zdjęcia.',
-            'Czerwony przerywany okrąg to otwór w pokrywie na kabel: 5 V, GND, Din, Dout.']):
+            'Czerwony przerywany prostokąt to złącze w pokrywie: IN to wejście, OUT to wyjście do następnej litery.']):
         text(15, 27 + 6 * i, t, 3.6)
     y0 = oy + h + 22
     if y0 < 262:

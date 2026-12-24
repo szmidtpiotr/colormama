@@ -50,7 +50,6 @@ for name in sys.argv[1:] or ['O2', 'A7']:
     led = [f.placed(box(-2.5, -2.5, 2.5, 2.5), p, a) for p, a in zip(pts, r['angles'])]
     assert wall > .9 and edge > .5, (wall, edge)
     assert all(r['channel'].contains(g) for g in led), 'LED covered by the frame'
-    assert r['spot_room'] > f.CABLE / 2 - 1.5, r['spot_room']
     assert len(r['ribs']) == sum(4 if i.area > 1000 else 3 for i in l['islands'])
     open_back = r['pockets'].union(r['grooves'])
     links = f.wires(pts, r['angles'])
@@ -84,15 +83,17 @@ for name in sys.argv[1:] or ['O2', 'A7']:
             m.apply_translation([0, 0, .3])       # pushed towards the board it must be stopped
             hold.append(volume(parts['Ramka'], m))
     assert min(hold) > .1, (name, 'module not held', min(hold))
-    plug = header(r['plug']['place'])
-    plug.apply_translation([0, 0, -top])
     skin = 3 * .64 ** 2 * f.PLUG_SKIN             # the tails only pierce the thin skin
-    assert volume(parts['Pokrywa'], plug) < skin + .02, (name, 'connector does not fit the cap')
-    big = header(r['plug']['place'], (f.PLUG[0] + .2, f.PLUG[1] + .2))
-    big.apply_translation([0, 0, -top])
-    assert volume(parts['Pokrywa'], big) > 1, (name, 'seat does not hold the connector')
-    tails = -plug.bounds[1][2]
-    assert tails > 1.5 and volume(parts['Ramka'], plug) == 0, (name, 'connector tails', tails)
-    print('OK', name, f'connector: tails {tails:.1f} mm from the frame, {r["plug"]["room"]:.1f} mm beside the nearest pad')
-    print('OK', name, f'socket wall {wall:.2f}, cap wall gap {edge:.2f}, cable spot room {r["spot_room"]:.2f}, ribs {len(r["ribs"])}, tab contact {min(hold) / .3:.2f} mm2')
+    assert len(r['plug']['places']) == (2 if name in f.OUTPUTS else 1)
+    for place, room in zip(r['plug']['places'], r['plug']['room']):
+        plug = header(place)
+        plug.apply_translation([0, 0, -top])
+        assert volume(parts['Pokrywa'], plug) < skin + .02, (name, 'connector does not fit the cap')
+        big = header(place, (f.PLUG[0] + .2, f.PLUG[1] + .2))
+        big.apply_translation([0, 0, -top])
+        assert volume(parts['Pokrywa'], big) > 1, (name, 'seat does not hold the connector')
+        tails = -plug.bounds[1][2]
+        assert tails > 1.5 and volume(parts['Ramka'], plug) == 0, (name, 'connector tails', tails)
+        print('OK', name, f'connector: tails {tails:.1f} mm from the frame, {room:.1f} mm beside the nearest pad')
+    print('OK', name, f'socket wall {wall:.2f}, cap wall gap {edge:.2f}, ribs {len(r["ribs"])}, tab contact {min(hold) / .3:.2f} mm2')
     print('   ', name, f'wire pad to pad {min(span):.1f}-{max(span):.1f} mm, links not fully inside the grooves: {over}')

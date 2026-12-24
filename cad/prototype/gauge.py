@@ -4,8 +4,6 @@ Sizes in mm are engraved on both faces.
 Modules measure 8.9 to 9.12 mm across the flats, corners are wider (about 9.5 mm from the photo).
 Run: python3 gauge.py   (also needs matplotlib)
 """
-from matplotlib.font_manager import FontProperties
-from matplotlib.textpath import TextPath
 from shapely import Polygon, box
 from shapely.affinity import scale, translate
 from shapely.ops import unary_union
@@ -20,15 +18,6 @@ ROW = 16         # connector row in front of the LED rows
 MARK = .6
 
 
-def label(text, x, y, mirror):
-    shape = Polygon()
-    for ring in TextPath((0, 0), text, size=5.2, prop=FontProperties(family='DejaVu Sans', weight='bold')).to_polygons():
-        shape = shape.symmetric_difference(Polygon(ring).buffer(0))
-    x0, y0, x1, y1 = shape.bounds
-    shape = translate(shape, -(x0 + x1) / 2, -(y0 + y1) / 2)
-    return translate(scale(shape, -1, 1, origin=(0, 0)) if mirror else shape, x, y)
-
-
 def gauge():
     width = STEP[0] * 4 + 1
     plate, seat_plate = box(0, ROW, width, ROW + STEP[1] * 2 + 1), box(0, 0, width, ROW)
@@ -38,16 +27,16 @@ def gauge():
         tab = box(f.TAB_IN, -f.TAB_W / 2, d / 2 + .3, f.TAB_W / 2)
         pockets.append(f.circle(x, y, d))
         windows.append(pockets[-1].difference(unary_union([f.placed(tab, (x, y), 45 + 90 * k) for k in range(4)])))
-        back.append(label(f'{d:.1f}', x, y - 8.5, True))
-        front.append(label(f'{d:.1f}', x, y - 8.5, False))
+        back.append(f.label(f'{d:.1f}', x, y - 8.5, True))
+        front.append(f.label(f'{d:.1f}', x, y - 8.5, False))
     seats, pins = [], []
     for i, w in enumerate(HEADERS):
         x, y = STEP[0] * (i + .5) + .5, 11.2
         h = 6.19 + (w - 11.24 if i else 0)
         seats.append(box(x - w / 2, y - h / 2, x + w / 2, y + h / 2))
         pins.append(box(x - f.PLUG_PINS[0] / 2, y - f.PLUG_PINS[1] / 2, x + f.PLUG_PINS[0] / 2, y + f.PLUG_PINS[1] / 2))
-        back.append(label(f'{w:.1f}', x, 4, True))
-        front.append(label(f'{w:.1f}', x, 4, False))
+        back.append(f.label(f'{w:.1f}', x, 4, True))
+        front.append(f.label(f'{w:.1f}', x, 4, False))
     seats, pins = unary_union(seats), unary_union(pins)
     pockets, windows, back, front = map(unary_union, (pockets, windows, back, front))
     assert plate.union(seat_plate).buffer(-.4).contains(back) and back.distance(pockets.union(seats)) > .4

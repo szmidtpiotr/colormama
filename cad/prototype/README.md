@@ -21,19 +21,19 @@ Każda część po jednej sztuce, bez podpór, w położeniu z pliku. Warstwa 0,
 
 1. Wciśnij płytki od tyłu ramki. Dioda patrzy w stronę deski, płytka opiera się na czterech ząbkach. Obróć ją tak, żeby strzałka na ramce szła od Din do Dout. Kropka oznacza pierwszą diodę. Przyklej punktowo na brzegu dopiero po teście.
 2. Lutuj od tyłu według arkusza 1:1: [O2](O2-lutowanie-A4.pdf), [A7](A7-lutowanie-A4.pdf). Oba rzędy pól (Din i Dout) są odsłonięte, a między gniazdami jest kanalik na trzy przewody. Pola pobiel przed włożeniem płytki, żeby krócej grzać przy plastiku. Kolejność diod jest nowa i pochodzi z [order-800.csv](order-800.csv), a nie z `simulation/output/800-LED.csv`.
-3. Wsuń od zewnątrz pokrywy złącze XH 3-pin (sekcja „Złącza między literami”). Kabel do następnej litery przełóż przez otwór Ø6,5 mm. Opaska na kablu od środka chroni luty przed wyrwaniem.
+3. Wsuń od zewnątrz pokrywy złącze XH 3-pin (sekcja „Złącza między literami”). W O drugie złącze to wyjście do następnej litery.
 4. Złóż pokrywę, ramkę, ciemną uszczelkę 0,6 mm i atrapę. Skręć dwiema śrubami M3 × 25 z nakrętkami. Mleczną płytkę połóż na stopniu od frontu.
 
 ## Złącza między literami
 
-Każda litera ma w pokrywie gniazdo na jedno proste złącze z pinami (#411 z magazynu, 3 piny, kształt i rozmiar JST XH, 9,92 × 5,9 mm). To wejście litery. Wyjściem jest krótki kabel z wtykiem, wyprowadzony przez otwór Ø6,5 mm. Litery rozłącza się od tyłu, bez zdejmowania ramek z deski.
+Litery łączy się szeregowo prostymi złączami z pinami (#411 z magazynu, 3 piny, kształt i rozmiar JST XH, 9,92 × 5,9 mm). Każda ma w pokrywie wejście, a C1, O2, O4, M6 i M8 także wyjście. L3, R5, A7 i A9 kończą swoje wyjścia sterownika, więc drugiego gniazda nie mają. Przy gniazdach są napisy IN (wejście) i OUT (wyjście). Między literami idzie kabel z wtykiem na obu końcach, plus do plusa. Litery rozłącza się od tyłu, bez zdejmowania ramek z deski.
 
 1. Gniazdo w pokrywie ma 10,1 × 6,09 mm, trochę ciaśniejsze niż sprawdzone na próbniku 10,2 × 6,19 mm.
 2. Wytnij nożykiem cienką błonkę na dnie gniazda. Skróć piny do ok. 2 mm, przylutuj przewody i przełóż je przez otwór 8 × 3 mm do środka pokrywy. Wycięcia w ściance złącza ustaw po stronie wytłoczonej kreski. Pin przy znaku plus to 5 V, środkowy to dane, ostatni to GND.
 3. Dosuń złącze do dna i zalej otwór z przewodami od środka klejem. Przy wyciąganiu wtyku trzyma je tylko klej.
-4. Plus i minus kabla wyjściowego lutuj wprost do pinów wejścia, a dane do OUT ostatniej diody. Prąd następnych liter nie płynie wtedy przez płytki diod.
+4. Plus i minus złącza wyjściowego połącz wprost z pinami wejścia, a dane z OUT ostatniej diody. Prąd następnych liter nie płynie wtedy przez płytki diod.
 
-Cały napis to 9 złączy z pinami, 9 wtyków i 27 zacisków: 4 wtyki na kablach od sterownika i 5 na wyjściach C1, O2, O4, M6 i M8. Próba O i A to 2 komplety. Według karty JST styk wytrzymuje 3 A przy przewodzie AWG 22 (0,33 mm²). Najdłuższa grupa COL to 43 diody, czyli do ok. 2,6 A przy 60 mA na diodę. Złącza wystają ok. 8 mm za pokrywę, a z zagiętym przewodem napis potrzebuje ok. 30 mm od tyłu deski do ściany.
+Cały napis to 14 złączy z pinami, 14 wtyków i 42 zaciski: 4 kable od sterownika i 5 kabli między literami. Według karty JST styk wytrzymuje 3 A przy przewodzie AWG 22 (0,33 mm²). Najdłuższa grupa COL to 43 diody, czyli do ok. 2,6 A przy 60 mA na diodę. Złącza wystają ok. 8 mm za pokrywę, a z zagiętym przewodem napis potrzebuje ok. 30 mm od tyłu deski do ściany.
 
 ## Wymiary
 

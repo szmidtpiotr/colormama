@@ -8,7 +8,6 @@ from shapely import box
 from shapely.ops import unary_union
 
 import frames as f
-from gauge import label
 
 SIZES = 9.8, 9.9, 10.0
 DEPTHS = 2.4, 2.8
@@ -31,8 +30,8 @@ for j, depth in enumerate(DEPTHS):
         mouths.append(f.circle(x, y, d + 2 * MOUTH[0]))
         windows.append(pockets[-1].difference(unary_union([f.placed(tab, (x, y), 45 + 90 * k) for k in range(4)])))
         # back view is mirrored, so the text is too
-        text.append(label(f'{d:.1f}', x, y - 13, True))
-        text.append(label(f'{depth:.1f}', x, y - 7.8, True)) if i == 1 else None
+        text.append(f.label(f'{d:.1f}', x, y - 13, True))
+        text.append(f.label(f'{depth:.1f}', x, y - 7.8, True)) if i == 1 else None
     pockets, mouths, windows, text = map(unary_union, (pockets, mouths, windows, text))
     groove = box(4, y - f.GROOVE_W / 2, width - 4, y + f.GROOVE_W / 2)
     assert plate.buffer(-.8).contains(text) and text.distance(mouths.union(groove)) > .5
