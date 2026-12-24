@@ -18,10 +18,10 @@ from shapely.prepared import prep
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT.parents[1] / 'simulation/output/800-montaz.dxf'
 
-# LED module (mm). Diameter comes from the shop listing; confirm with gauge.stl.
-SOCKET = 10.5        # pocket diameter
+# LED module (mm). Measured 8.9-9.12 across the flats; the printed gauge takes it at 9.7, not at 9.5.
+SOCKET = 9.7         # pocket diameter
 POCKET = 1.8         # pocket depth, PCB sits below the back face
-TAB_IN = 4.1         # inner radius of the four tabs holding the PCB edge
+TAB_IN = 3.9         # inner radius of the four tabs holding the PCB edge
 TAB_W = 1.6
 TAB_H = 0.8
 PAD = 2.1            # solder pads sit at +-PAD along and across the module (photo of #1797)
@@ -41,10 +41,10 @@ CAP_SPACE = 5.0
 CAP_WALL = 1.6
 CABLE = 6.5
 
-# Seat for a 3-pin straight header, open to the rear. Stock part #411 measured with calipers;
-# a JST XH header would be 9.9 mm long, so gauge.py also has a seat for that length.
-HEADER = 10.94, 5.89
-PLUG = HEADER[0] + .3, HEADER[1] + .3
+# Seat for a 3-pin straight JST XH header (#411), open to the rear.
+# It fits the 10.2 x 6.19 mm seat of the printed gauge with some play, so the caps are slightly tighter.
+HEADER = 9.9, 5.89
+PLUG = 10.1, 6.09
 PLUG_FLOOR = 1.2     # floor behind the header, takes the push of the plug
 PLUG_SKIN = 0.2      # closed first layer over the opening, prints as a clean bridge, cut out by hand
 PLUG_PINS = 8.0, 3.0 # opening for the pins with three AWG 22 wires already soldered on

@@ -6,7 +6,7 @@ Zestaw do próby na stole, bez deski. Zastępuje modele `cad/stl/800/O2.stl` i `
 
 ## Co wydrukować
 
-Najpierw [próbnik](stl/Probnik.stl) (`gauge.py`). Ma cztery gniazda na złącze #411 i dla diody osiem gniazd od 8,9 do 10,3 mm co 0,2 mm, z wytłoczonym rozmiarem. **Ramek jeszcze nie drukuj:** mają gniazda Ø10,5 mm, a płytka #1797 zmierzona suwmiarką ma od 8,9 do 9,12 mm między ścięciami. Po próbie zmień `SOCKET` i `TAB_IN` w `frames.py` i wygeneruj pliki ponownie. Stary `gauge.stl` ma za duże otwory.
+Wymiary gniazd wybrano na wydrukowanym [próbniku](stl/Probnik.stl) (`gauge.py`, PETG): płytka #1797 wchodzi w 9,7 mm, a w 9,5 już nie. Złącze #411 wchodzi w 10,2 mm z luzem, więc w pokrywach jest 10,1 mm. Zmienia się je w `frames.py` (`SOCKET`, `PLUG`).
 
 | Część | O | A | Materiał |
 | --- | --- | --- | --- |
@@ -26,9 +26,9 @@ Każda część po jednej sztuce, bez podpór, w położeniu z pliku. Warstwa 0,
 
 ## Złącza między literami
 
-Każda litera ma w pokrywie gniazdo na jedno proste złącze z pinami (#411 z magazynu, 3 piny, zmierzone 10,94 × 5,89 mm). To wejście litery. Wyjściem jest krótki kabel z wtykiem, wyprowadzony przez otwór Ø6,5 mm. Litery rozłącza się od tyłu, bez zdejmowania ramek z deski.
+Każda litera ma w pokrywie gniazdo na jedno proste złącze z pinami (#411 z magazynu, 3 piny, kształt i rozmiar JST XH, 9,9 × 5,9 mm). To wejście litery. Wyjściem jest krótki kabel z wtykiem, wyprowadzony przez otwór Ø6,5 mm. Litery rozłącza się od tyłu, bez zdejmowania ramek z deski.
 
-1. Na [próbniku](stl/Probnik.stl) sprawdź złącze #411. Gniazda mają długość 10,2, 11,0, 11,2 i 11,4 mm. W pokrywach jest 11,2 (`PLUG` w `frames.py`), a 10,2 jest na wypadek typowej długości XH 9,9 mm.
+1. Gniazdo w pokrywie ma 10,1 × 6,09 mm, trochę ciaśniejsze niż sprawdzone na próbniku 10,2 × 6,19 mm.
 2. Wytnij nożykiem cienką błonkę na dnie gniazda. Skróć piny do ok. 2 mm, przylutuj przewody i przełóż je przez otwór 8 × 3 mm do środka pokrywy. Wycięcia w ściance złącza ustaw po stronie wytłoczonej kreski. Pin przy znaku plus to 5 V, środkowy to dane, ostatni to GND.
 3. Dosuń złącze do dna i zalej otwór z przewodami od środka klejem. Przy wyciąganiu wtyku trzyma je tylko klej.
 4. Plus i minus kabla wyjściowego lutuj wprost do pinów wejścia, a dane do OUT ostatniej diody. Prąd następnych liter nie płynie wtedy przez płytki diod.
@@ -43,7 +43,7 @@ Cały napis to 9 złączy z pinami, 9 wtyków i 27 zacisków: 4 wtyki na kablach
 - Kanał światła powtarza kształt wycięcia z zapasem 0,8 mm na stronę. Drewno między kreskami i zamknięte środki mają pełne oparcie w ramce.
 - Pola lutownicze leżą ok. 0,6 mm poniżej tyłu ramki. Między sąsiednimi płytkami przewód ma 6–12 mm. Nad nimi pokrywa zostawia 5 mm.
 - Położenie pól odczytano ze zdjęcia #1797 w HobbyLab Hub.
-- Grubość PCB przyjęto 1,2 mm, a średnicę 9,5–10 mm. To założenia ze zdjęcia i opisu aukcji.
+- Płytka ma w pomiarze od 8,9 do 9,12 mm między ścięciami, po skosie ok. 9,5 mm. Grubość PCB 1,2 mm to założenie.
 
 Atrapa ma cienkie żebra trzymające zamknięty środek litery. Leżą przy ramce, między diodami, i mogą dać lekki cień, którego w desce nie będzie.
 

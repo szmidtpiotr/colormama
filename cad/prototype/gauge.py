@@ -13,7 +13,6 @@ from shapely.ops import unary_union
 import frames as f
 
 SIZES = 8.9, 9.1, 9.3, 9.5, 9.7, 9.9, 10.1, 10.3
-TAB_IN = 3.9     # tabs reach 0.2 mm further in than in frames.py, the module is smaller than assumed
 STEP = 16.6, 18
 HEADERS = 10.2, 11.04, 11.24, 11.44     # seat lengths, the first one for a 9.9 mm JST XH header
 ROW = 16         # connector row in front of the LED rows
@@ -35,7 +34,7 @@ def gauge():
     pockets, windows, back, front = [], [], [], []
     for i, d in enumerate(SIZES):
         x, y = STEP[0] * (i % 4 + .5) + .5, ROW + 11.8 + STEP[1] * (1 - i // 4)
-        tab = box(TAB_IN, -f.TAB_W / 2, d / 2 + .3, f.TAB_W / 2)
+        tab = box(f.TAB_IN, -f.TAB_W / 2, d / 2 + .3, f.TAB_W / 2)
         pockets.append(f.circle(x, y, d))
         windows.append(pockets[-1].difference(unary_union([f.placed(tab, (x, y), 45 + 90 * k) for k in range(4)])))
         back.append(label(f'{d:.1f}', x, y - 8.5, True))
@@ -43,7 +42,7 @@ def gauge():
     seats, pins = [], []
     for i, w in enumerate(HEADERS):
         x, y = STEP[0] * (i + .5) + .5, 11.2
-        h = f.PLUG[1] + (w - f.PLUG[0] if i else 0)
+        h = 6.19 + (w - 11.24 if i else 0)
         seats.append(box(x - w / 2, y - h / 2, x + w / 2, y + h / 2))
         pins.append(box(x - f.PLUG_PINS[0] / 2, y - f.PLUG_PINS[1] / 2, x + f.PLUG_PINS[0] / 2, y + f.PLUG_PINS[1] / 2))
         back.append(label(f'{w:.1f}', x, 4, True))

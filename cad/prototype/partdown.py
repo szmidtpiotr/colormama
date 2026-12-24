@@ -14,7 +14,7 @@ import frames as f
 LABELS = {'O2': ('o', 'O'), 'A7': ('a', 'A')}
 BOARD_SIZE = (1000, 335)   # shortened oak board, live edge on both long sides
 SPACING = 110        # A stands this far to the right of O
-PCB_D, PCB_T = 10.0, 1.2
+PCB_D, PCB_T = 9.5, 1.2
 PLACE = 'frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])'
 SCREW = '3.4'
 BED = '  // Tył na stole, bez podpór\n  frame print_bed = place({}.bottom, at: [0, 0])'
@@ -62,7 +62,7 @@ def frame(key, title, l, r):
     leds = l['leds']
     links = [(a, b) for a, b in zip(leds, leds[1:]) if f.math.dist(a, b) < 16]
     out = head(f'Ramka {title}', '#aab4bd')
-    out += [length('socket', f.SOCKET, 9.8, 11.2, 'Średnica gniazda na płytkę'),
+    out += [length('socket', f.SOCKET, 9.3, 11, 'Średnica gniazda na płytkę'),
             length('pocket', f.POCKET, 1, 3, 'Głębokość gniazda'),
             length('tab_h', f.TAB_H, .4, 1.6, 'Grubość zaczepów pod płytką'),
             length('wall_h', f.WALL_H, 3, 15, 'Wysokość kanału światła'),
@@ -115,7 +115,7 @@ def header(key, title, l, r):
     """Bought 3-pin XH header in the cap, in cap coordinates."""
     out = ['partdown 2', f'part "Złącze {title}" {{', '  material "PA66" (density: 1140 kg/m3)', '  color "#f4f1e4"', '  bought',
            '  designation "XH 3-pin, część #411"', '', length('plate', f.CAP_PLATE, 1.2, 4, 'Grubość pokrywy'), '',
-           '  // rough: obrys zmierzony suwmiarką, wysokość i piny z karty JST XH',
+           '  // rough: obrys jak JST XH, potwierdzony próbnikiem, wysokość i piny z karty JST XH',
            f'  sketch shell_plan on xy(plate) {{ outline = {turned(r, *map(n, f.HEADER))} }}',
            '  body = extrude(shell_plan, 7, down: true)',
            f'  sketch hollow_plan on xy(plate - 1.3) {{ hollow = {turned(r, n(f.HEADER[0] - 1.6), n(f.HEADER[1] - 1.6))} }}',
@@ -204,7 +204,7 @@ def diffuser(key, title, l, r):
 
 def leds(key, title, l, r):
     out = ['partdown 2', f'part "Diody {title}" {{', '  material "FR4" (density: 1850 kg/m3)', '  color "#f2f2ee"', '  bought',
-           '  designation "WS2812B 5 V, 10 mm"', '',
+           '  designation "WS2812B 5 V, 9,5 mm"', '',
            length('pocket', f.POCKET, 1, 3, 'Głębokość gniazda'),
            f'  let leds = {points(l["leds"])}', '',
            '  // rough: grubość płytki przyjęta 1,2 mm, bez pomiaru',
@@ -260,7 +260,7 @@ def sign_assembly(keys):
     out = ['partdown 2', 'assembly "Szyld COLORMAMA w desce" {',
            length('board', f.BOARD, 15, 40, 'Grubość deski'),
            length('resin', f.RESIN, 1.5, 5, 'Grubość żywicy'),
-           length('socket', f.SOCKET, 9.8, 11.2, 'Średnica gniazda na płytkę'),
+           length('socket', f.SOCKET, 9.3, 11, 'Średnica gniazda na płytkę'),
            length('pocket', f.POCKET, 1, 3, 'Głębokość gniazda'),
            length('tab_h', f.TAB_H, .4, 1.6, 'Grubość zaczepów pod płytką'),
            length('wall_h', f.WALL_H, 3, 15, 'Wysokość kanału światła'),
@@ -313,7 +313,7 @@ def export_sign(target):
 def assembly():
     out = ['partdown 2', 'assembly "Ramki LED: O i A" {',
            length('apart', 0, 0, 60, 'Rozsunięcie części (0 = złożone)'),
-           length('socket', f.SOCKET, 9.8, 11.2, 'Średnica gniazda na płytkę'),
+           length('socket', f.SOCKET, 9.3, 11, 'Średnica gniazda na płytkę'),
            length('pocket', f.POCKET, 1, 3, 'Głębokość gniazda'),
            length('tab_h', f.TAB_H, .4, 1.6, 'Grubość zaczepów pod płytką'),
            length('wall_h', f.WALL_H, 3, 15, 'Wysokość kanału światła'),

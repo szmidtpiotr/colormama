@@ -75,7 +75,7 @@ for name in sys.argv[1:] or ['O2', 'A7']:
         assert v < .5, (name, a, b, v)
     hold = []
     for p, a in zip(pts, r['angles']):
-        for d in (9.5, 10.0):
+        for d in (9.12, 9.5):
             m = module(p, a, d)
             v = volume(parts['Ramka'], m)
             assert v < .05, (name, 'module hits frame', p, d, v)
