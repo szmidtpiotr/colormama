@@ -25,6 +25,17 @@ def module(point, angle, diameter):
     return m
 
 
+def header(place, size=(9.9, 5.75)):
+    """JST XH 3-pin header in cap coordinates: housing below the floor, tails 3.4 mm into the wiring space."""
+    t = trimesh.transformations
+    parts = [trimesh.creation.box((*size, 7), transform=t.translation_matrix([0, 0, f.CAP_PLATE - 3.5]))]
+    parts += [trimesh.creation.box((.64, .64, 3.4), transform=t.translation_matrix([x, 0, f.CAP_PLATE + 1.7])) for x in (-2.5, 0, 2.5)]
+    m = trimesh.boolean.union(parts, engine='manifold')
+    m.apply_transform(t.rotation_matrix(math.radians(place[2]), [0, 0, 1]))
+    m.apply_translation([*place[:2], 0])
+    return m
+
+
 def volume(a, b):
     m = trimesh.boolean.intersection([a, b], engine='manifold')
     return 0 if m.is_empty else abs(m.volume)
@@ -71,5 +82,15 @@ for name in sys.argv[1:] or ['O2', 'A7']:
             m.apply_translation([0, 0, .3])       # pushed towards the board it must be stopped
             hold.append(volume(parts['Ramka'], m))
     assert min(hold) > .1, (name, 'module not held', min(hold))
+    plug = header(r['plug']['place'])
+    plug.apply_translation([0, 0, -top])
+    skin = 3 * .64 ** 2 * f.PLUG_SKIN             # the tails only pierce the thin skin
+    assert volume(parts['Pokrywa'], plug) < skin + .02, (name, 'connector does not fit the cap')
+    big = header(r['plug']['place'], (10.4, 6.25))
+    big.apply_translation([0, 0, -top])
+    assert volume(parts['Pokrywa'], big) > 1, (name, 'seat does not hold the connector')
+    tails = -plug.bounds[1][2]
+    assert tails > 1.5 and volume(parts['Ramka'], plug) == 0, (name, 'connector tails', tails)
+    print('OK', name, f'connector: tails {tails:.1f} mm from the frame, {r["plug"]["room"]:.1f} mm beside the nearest pad')
     print('OK', name, f'socket wall {wall:.2f}, cap wall gap {edge:.2f}, cable spot room {r["spot_room"]:.2f}, ribs {len(r["ribs"])}, tab contact {min(hold) / .3:.2f} mm2')
     print('   ', name, f'wire pad to pad {min(span):.1f}-{max(span):.1f} mm, links not fully inside the grooves: {over}')

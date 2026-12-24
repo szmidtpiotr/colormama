@@ -47,6 +47,7 @@ def write_dxf(path, l, r):
     add('OUTER', l['outer'])
     add('STROKE', r['stroke'])
     add('ARROWS', r['arrows'])
+    add('MARKS', r['plug']['marks'])
     for rib in r['ribs']:
         add('RIBS', rib)
     doc.saveas(path)
@@ -105,12 +106,40 @@ def mounts(l):
             '  screw_holes = cut(screw_plan)')
 
 
+def turned(r, w, h):
+    x, y, a = r['plug']['place']
+    return f'move(turn(rect({w}, {h}), {n(a)} deg), by: [{n(x)}, {n(y)}])'
+
+
+def header(key, title, l, r):
+    """Bought 3-pin XH header in the cap, in cap coordinates."""
+    out = ['partdown 2', f'part "Złącze {title}" {{', '  material "PA66" (density: 1140 kg/m3)', '  color "#f4f1e4"', '  bought',
+           '  designation "JST XH 3-pin, B3B-XH-A"', '', length('plate', f.CAP_PLATE, 1.2, 4, 'Grubość pokrywy'), '',
+           '  // rough: wymiary oryginału JST; części #411 nikt jeszcze nie zmierzył',
+           f'  sketch shell_plan on xy(plate) {{ outline = {turned(r, "9.9", "5.75")} }}',
+           '  body = extrude(shell_plan, 7, down: true)',
+           f'  sketch hollow_plan on xy(plate - 1.3) {{ hollow = {turned(r, "8.3", "4.15")} }}',
+           '  hollow = cut(hollow_plan, depth: 5.7)']
+    x, y, a = r['plug']['place']
+    pins = [f.placed(f.Point(d, 0), (x, y), a) for d in (-2.5, 0, 2.5)]
+    out += ['  sketch pin_plan on xy(plate - 1.3) {']
+    out += [f'    p{i} = move(turn(rect(0.64, 0.64), {n(a)} deg), by: [{n(q.x)}, {n(q.y)}])' for i, q in enumerate(pins)]
+    out += ['  }', '  pins = extrude(pin_plan, 4.7, down: true)',
+            '  // Końce do lutowania; przebijają błonkę 0,2 mm, której tu nie zaznaczono na pinach',
+            f'  sketch tail_plan on xy(plate + {n(f.PLUG_SKIN)}) {{']
+    out += [f'    t{i} = move(turn(rect(0.64, 0.64), {n(a)} deg), by: [{n(q.x)}, {n(q.y)}])' for i, q in enumerate(pins)]
+    out += ['  }', f'  tails = extrude(tail_plan, {n(3.4 - f.PLUG_SKIN)})']
+    return out + ['', '  ' + PLACE, '}']
+
+
 def cap(key, title, l, r):
     out = head(f'Pokrywa {title}', '#7f8d99')
     out += [length('plate', f.CAP_PLATE, 1.2, 4, 'Grubość pokrywy'),
             length('space', f.CAP_SPACE, 3, 15, 'Miejsce na przewody'),
             length('wall', f.CAP_WALL, 1.2, 3, 'Grubość ścianki'),
-            length('cable', f.CABLE, 3, 10, 'Otwór na kabel'), '',
+            length('cable', f.CABLE, 3, 10, 'Otwór na kabel'),
+            length('plug_w', f.PLUG[0], 9, 12, 'Gniazdo złącza, długość'),
+            length('plug_h', f.PLUG[1], 5, 8, 'Gniazdo złącza, szerokość'), '',
             '  // Płyta z tyłu litery',
             f'  sketch body_plan on xy {{ outline = import("{key}.dxf", layer: "SHELL") }}',
             '  body = extrude(body_plan, plate + space)',
@@ -123,6 +152,17 @@ def cap(key, title, l, r):
             '  // Wyjście kabla',
             f'  sketch cable_plan on xy {{ hole = circle(d: cable, center: [{n(r["spot"].x)}, {n(r["spot"].y)}]) }}',
             '  cable_hole = cut(cable_plan)',
+            '  // Gniazdo na złącze XH 3-pin, otwarte od tyłu; cienka błonka nad szczeliną do przebicia pinami',
+            '  sketch plug_boss_plan on xy(plate) {',
+            f'    boss = {turned(r, "plug_w + " + n(2 * f.PLUG_WALL), "plug_h + " + n(2 * f.PLUG_WALL))}', '  }',
+            f'  plug_boss = extrude(plug_boss_plan, {n(f.PLUG_FLOOR)})',
+            f'  sketch plug_plan on xy(plate) {{ seat = {turned(r, "plug_w", "plug_h")} }}',
+            '  plug_seat = cut(plug_plan, depth: plate)',
+            f'  sketch pin_plan on xy(plate + {n(f.PLUG_FLOOR)}) {{ slot = {turned(r, *map(n, f.PLUG_PINS))} }}',
+            f'  pin_slot = cut(pin_plan, depth: {n(f.PLUG_FLOOR - f.PLUG_SKIN)})',
+            '  // Plus przy pinie 5 V, kreska po stronie wycięć w złączu',
+            f'  sketch mark_plan on xy({n(f.PLUG_MARK)}) {{ marks = import("{key}.dxf", layer: "MARKS") }}',
+            f'  marks = cut(mark_plan, depth: {n(f.PLUG_MARK)})',
             '  // Otwory na śruby M3', mounts(l), '', BED.format('body'), '  ' + PLACE, '}']
     return out
 
@@ -237,6 +277,7 @@ def sign_assembly(keys):
         out += put(f'{key}_ramka', 'socket: socket, pocket: pocket, tab_h: tab_h, wall_h: wall_h', x, y, '0')
         out += put(f'{key}_diody', 'pocket: pocket', x, y, '0')
         out += put(f'{key}_pokrywa', 'plate: plate, space: space', x, y, '-(plate + space)')
+        out += put(f'{key}_zlacze', 'plate: plate', x, y, '-(plate + space)')
     return out + ['}']
 
 
@@ -251,7 +292,7 @@ def export_sign(target):
         key, title = name.lower(), f'{name[0]} ({name[1]})'
         r = f.layout(l)
         write_dxf(target / f'{key}.dxf.txt', l, r)
-        for part, make in dict(ramka=frame, pokrywa=cap, diody=leds).items():
+        for part, make in dict(ramka=frame, pokrywa=cap, zlacze=header, diody=leds).items():
             write(target / f'{key}_{part}.part.txt', make(key, title, l, r))
         keys.append((key, *l['origin']))
         strokes.append(f.translate(r['stroke'], *l['origin']))
@@ -281,10 +322,10 @@ def assembly():
            length('resin', f.RESIN, 1, 5, 'Grubość warstwy mlecznej'),
            length('gasket', .6, 0, 2, 'Grubość pianki'), '',
            f'  let plate = {n(f.CAP_PLATE)}', '  let front = pocket + tab_h + wall_h + gasket', '']
-    z = {'ramka': '0', 'diody': '0', 'pokrywa': '-(plate + space) - apart', 'atrapa': 'front + apart',
+    z = {'ramka': '0', 'diody': '0', 'pokrywa': '-(plate + space) - apart', 'zlacze': '-(plate + space) - apart', 'atrapa': 'front + apart',
          'mleczna': 'front + board - resin + 2 * apart'}
     args = {'ramka': 'socket: socket, pocket: pocket, tab_h: tab_h, wall_h: wall_h', 'diody': 'pocket: pocket',
-            'pokrywa': 'plate: plate, space: space', 'atrapa': 'board: board, resin: resin', 'mleczna': 'resin: resin'}
+            'pokrywa': 'plate: plate, space: space', 'zlacze': 'plate: plate', 'atrapa': 'board: board, resin: resin', 'mleczna': 'resin: resin'}
     for key, x in (('o', 0), ('a', SPACING)):
         for part in z:
             b = f'{key}_{part}'
@@ -302,7 +343,7 @@ if __name__ == '__main__':
         export_sign(target)
         sys.exit()
     letters = f.read_letters()
-    makers = dict(ramka=frame, pokrywa=cap, atrapa=dummy, mleczna=diffuser, diody=leds)
+    makers = dict(ramka=frame, pokrywa=cap, atrapa=dummy, mleczna=diffuser, diody=leds, zlacze=header)
     for name, (key, title) in LABELS.items():
         l = letters[name]
         r = f.layout(l)
