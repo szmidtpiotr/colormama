@@ -12,7 +12,8 @@ from gauge import label
 
 SIZES = 9.8, 9.9, 10.0
 DEPTHS = 2.4, 2.8
-MOUTH = .3, .4       # the mouth is wider by this much per side, over this depth
+MOUTH = f.MOUTH, f.MOUTH_H
+GROOVE_H = .8
 STEP = 20, 23
 MARK = .6
 
@@ -37,8 +38,8 @@ for j, depth in enumerate(DEPTHS):
     assert plate.buffer(-.8).contains(text) and text.distance(mouths.union(groove)) > .5
     layers += [(plate.difference(unary_union([mouths, groove, text])), 0, MOUTH[1]),
                (plate.difference(unary_union([pockets, groove, text])), MOUTH[1], MARK),
-               (plate.difference(pockets.union(groove)), MARK, f.GROOVE_H),
-               (plate.difference(pockets), f.GROOVE_H, depth),
+               (plate.difference(pockets.union(groove)), MARK, GROOVE_H),
+               (plate.difference(pockets), GROOVE_H, depth),
                (plate.difference(windows), depth, depth + f.TAB_H)]
 shape = f.stack(layers)
 assert shape.isValid() and len(shape.Solids()) == 1

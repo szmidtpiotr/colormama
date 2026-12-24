@@ -6,7 +6,7 @@ Zestaw do próby na stole, bez deski. Zastępuje modele `cad/stl/800/O2.stl` i `
 
 ## Co wydrukować
 
-Wymiary gniazd wybrano na wydrukowanym [próbniku](stl/Probnik.stl) (`gauge.py`, PETG): płytka #1797 wchodzi w 9,7 mm, a w 9,5 już nie. Złącze #411 wchodzi w 10,2 mm z luzem, więc w pokrywach jest 10,1 mm. Zmienia się je w `frames.py` (`SOCKET`, `PLUG`).
+Wymiary gniazd wybrano na wydrukowanych próbnikach z PETG. W ramce A z gniazdami 9,7 × 1,8 mm płytki #1797 siedziały równo z tyłem albo krzywo, więc na [próbniku głębokości](stl/Probnik-glebokosc.stl) (`gauge_depth.py`) wybrano 9,8 × 2,8 mm. Rozmiar złącza sprawdził pierwszy [próbnik](stl/Probnik.stl) (`gauge.py`). Złącze #411 wchodzi w 10,2 mm z luzem, więc w pokrywach jest 10,1 mm. Zmienia się je w `frames.py` (`SOCKET`, `POCKET`, `PLUG`).
 
 | Część | O | A | Materiał |
 | --- | --- | --- | --- |
@@ -26,7 +26,7 @@ Każda część po jednej sztuce, bez podpór, w położeniu z pliku. Warstwa 0,
 
 ## Złącza między literami
 
-Każda litera ma w pokrywie gniazdo na jedno proste złącze z pinami (#411 z magazynu, 3 piny, kształt i rozmiar JST XH, 9,9 × 5,9 mm). To wejście litery. Wyjściem jest krótki kabel z wtykiem, wyprowadzony przez otwór Ø6,5 mm. Litery rozłącza się od tyłu, bez zdejmowania ramek z deski.
+Każda litera ma w pokrywie gniazdo na jedno proste złącze z pinami (#411 z magazynu, 3 piny, kształt i rozmiar JST XH, 9,92 × 5,9 mm). To wejście litery. Wyjściem jest krótki kabel z wtykiem, wyprowadzony przez otwór Ø6,5 mm. Litery rozłącza się od tyłu, bez zdejmowania ramek z deski.
 
 1. Gniazdo w pokrywie ma 10,1 × 6,09 mm, trochę ciaśniejsze niż sprawdzone na próbniku 10,2 × 6,19 mm.
 2. Wytnij nożykiem cienką błonkę na dnie gniazda. Skróć piny do ok. 2 mm, przylutuj przewody i przełóż je przez otwór 8 × 3 mm do środka pokrywy. Wycięcia w ściance złącza ustaw po stronie wytłoczonej kreski. Pin przy znaku plus to 5 V, środkowy to dane, ostatni to GND.
@@ -38,10 +38,11 @@ Cały napis to 9 złączy z pinami, 9 wtyków i 27 zacisków: 4 wtyki na kablach
 ## Wymiary
 
 - Ramka ma 8,2 mm, pokrywa 7 mm. Razem 15,2 mm za deską, plus uszczelka.
-- Od diody do mlecznej płytki jest ok. 27,9 mm przy desce 25 mm.
+- Od diody do mlecznej płytki jest ok. 26,9 mm przy desce 25 mm.
 - Obrys i otwory na wkręty są takie same jak w starych modelach, więc odstępy między literami się nie zmieniają.
 - Kanał światła powtarza kształt wycięcia z zapasem 0,8 mm na stronę. Drewno między kreskami i zamknięte środki mają pełne oparcie w ramce.
-- Pola lutownicze leżą ok. 0,6 mm poniżej tyłu ramki. Między sąsiednimi płytkami przewód ma 6–12 mm. Nad nimi pokrywa zostawia 5 mm.
+- Gniazda mają Ø9,8 mm i 2,8 mm głębokości (wybrane na próbniku), a pierwsze 0,4 mm wlotu jest o 0,6 mm szersze. Płytki przyklej od tyłu kropką kleju.
+- Pola lutownicze leżą ok. 1,6 mm poniżej tyłu ramki, na dnie kanalików. Między sąsiednimi płytkami przewód ma 6–12 mm. Nad nimi pokrywa zostawia 5 mm.
 - Położenie pól odczytano ze zdjęcia #1797 w HobbyLab Hub.
 - Płytka ma w pomiarze od 8,9 do 9,12 mm między ścięciami, po skosie ok. 9,5 mm. Grubość PCB 1,2 mm to założenie.
 

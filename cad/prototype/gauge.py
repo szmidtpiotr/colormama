@@ -14,6 +14,7 @@ import frames as f
 
 SIZES = 8.9, 9.1, 9.3, 9.5, 9.7, 9.9, 10.1, 10.3
 STEP = 16.6, 18
+POCKET = 1.8
 HEADERS = 10.2, 11.04, 11.24, 11.44     # seat lengths, the first one for a 9.9 mm JST XH header
 ROW = 16         # connector row in front of the LED rows
 MARK = .6
@@ -50,9 +51,9 @@ def gauge():
     seats, pins = unary_union(seats), unary_union(pins)
     pockets, windows, back, front = map(unary_union, (pockets, windows, back, front))
     assert plate.union(seat_plate).buffer(-.4).contains(back) and back.distance(pockets.union(seats)) > .4
-    top, thick = f.POCKET + f.TAB_H, f.CAP_PLATE + f.PLUG_FLOOR
-    return [(plate.difference(pockets.union(back)), 0, MARK), (plate.difference(pockets), MARK, f.POCKET),
-            (plate.difference(windows), f.POCKET, top - MARK), (plate.difference(windows.union(front)), top - MARK, top),
+    top, thick = POCKET + f.TAB_H, f.CAP_PLATE + f.PLUG_FLOOR
+    return [(plate.difference(pockets.union(back)), 0, MARK), (plate.difference(pockets), MARK, POCKET),
+            (plate.difference(windows), POCKET, top - MARK), (plate.difference(windows.union(front)), top - MARK, top),
             (seat_plate.difference(seats.union(back)), 0, MARK), (seat_plate.difference(seats), MARK, f.CAP_PLATE),
             (seat_plate, f.CAP_PLATE, f.CAP_PLATE + f.PLUG_SKIN),
             (seat_plate.difference(pins), f.CAP_PLATE + f.PLUG_SKIN, thick - MARK),

@@ -45,7 +45,7 @@ for name in sys.argv[1:] or ['O2', 'A7']:
     l = f.read_letters()[name]
     r = f.layout(l)
     pts = l['leds']
-    wall = min(math.dist(a, b) for a, b in combinations(pts, 2)) - f.SOCKET
+    wall = min(math.dist(a, b) for a, b in combinations(pts, 2)) - f.SOCKET - 2 * f.MOUTH
     edge = min(r['cavity'].boundary.distance(Point(p)) for p in pts) - f.SOCKET / 2
     led = [f.placed(box(-2.5, -2.5, 2.5, 2.5), p, a) for p, a in zip(pts, r['angles'])]
     assert wall > .9 and edge > .5, (wall, edge)

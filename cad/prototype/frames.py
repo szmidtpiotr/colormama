@@ -18,20 +18,22 @@ from shapely.prepared import prep
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT.parents[1] / 'simulation/output/800-montaz.dxf'
 
-# LED module (mm). Measured 8.9-9.12 across the flats; the printed gauge takes it at 9.7, not at 9.5.
-SOCKET = 9.7         # pocket diameter
-POCKET = 1.8         # pocket depth, PCB sits below the back face
+# LED module (mm). Measured 8.9-9.12 across the flats, with rough edges where it was snapped off the panel.
+# In 9.7 x 1.8 mm sockets the modules sat flush or tilted; 9.8 x 2.8 was picked from the depth gauge.
+SOCKET = 9.8         # pocket diameter
+POCKET = 2.8         # pocket depth, PCB sits below the back face
+MOUTH, MOUTH_H = .3, .4  # the mouth is wider by MOUTH per side, over MOUTH_H
 TAB_IN = 3.9         # inner radius of the four tabs holding the PCB edge
 TAB_W = 1.6
 TAB_H = 0.8
 PAD = 2.1            # solder pads sit at +-PAD along and across the module (photo of #1797)
 PAD_L, PAD_W = 2.7, 1.25
 GROOVE_W = 6.4       # groove for three wires between neighbouring sockets
-GROOVE_H = 0.8
-ARROW_H = 0.4        # engraved arrow from Din to Dout
+GROOVE_H = 1.6      # down to the solder pads
+ARROW_H = MOUTH_H    # engraved arrow from Din to Dout
 
 # Frame between the modules and the back of the board
-WALL_H = 5.6         # light channel height
+WALL_H = 4.6         # light channel height, keeps the frame 8.2 mm thick
 CHANNEL = 0.8        # channel is wider than the cut-out by this much per side
 FRAME_H = POCKET + TAB_H + WALL_H
 
@@ -43,7 +45,7 @@ CABLE = 6.5
 
 # Seat for a 3-pin straight JST XH header (#411), open to the rear.
 # It fits the 10.2 x 6.19 mm seat of the printed gauge with some play, so the caps are slightly tighter.
-HEADER = 9.9, 5.89
+HEADER = 9.92, 5.9   # measured
 PLUG = 10.1, 6.09
 PLUG_FLOOR = 1.2     # floor behind the header, takes the push of the plug
 PLUG_SKIN = 0.2      # closed first layer over the opening, prints as a clean bridge, cut out by hand
@@ -115,6 +117,7 @@ def layout(l):
     angles = directions(l['leds'])
     pockets = unary_union([
         circle(*p, SOCKET) for p in l['leds']])
+    mouths = unary_union([circle(*p, SOCKET + 2 * MOUTH) for p in l['leds']])
     grooves = unary_union([
         LineString([a, b]).buffer(GROOVE_W / 2, cap_style='flat')
         for a, b in zip(l['leds'], l['leds'][1:]) if math.dist(a, b) < 16])
@@ -122,14 +125,14 @@ def layout(l):
     windows = unary_union([
         circle(*p, SOCKET).difference(unary_union([placed(tab, p, a + 45 + 90 * k) for k in range(4)]))
         for p, a in zip(l['leds'], angles)])
-    arrows = unary_union(arrow_marks(l, angles, pockets.union(grooves)))
+    arrows = unary_union(arrow_marks(l, angles, mouths.union(grooves)))
     cavity = l['outer'].buffer(RIM - CAP_WALL).difference(
         unary_union([circle(x, y, 13) for x, y, _ in l['mounts']]))
     free = cavity.buffer(-1).difference(unary_union([circle(*p, SOCKET - 3) for p in l['leds']]))
     parts = free.geoms if hasattr(free, 'geoms') else [free]
     spot = max((polylabel(p, .1) for p in parts), key=lambda q: free.boundary.distance(q))
     ears = l['shell'].difference(l['outer'].buffer(RIM + .01))
-    return dict(stroke=stroke, holes=holes, angles=angles, pockets=pockets, windows=windows, grooves=grooves, arrows=arrows,
+    return dict(stroke=stroke, holes=holes, angles=angles, pockets=pockets, mouths=mouths, windows=windows, grooves=grooves, arrows=arrows,
                 channel=stroke.buffer(CHANNEL), cavity=cavity, spot=spot, ears=ears,
                 plug=plug_seat(l, cavity, spot, holes, angles),
                 spot_room=free.boundary.distance(spot), ribs=ribs(l, stroke))
@@ -283,7 +286,7 @@ def build(l):
     top = CAP_PLATE + CAP_SPACE
     back = solid.difference(circle(r['spot'].x, r['spot'].y, CABLE))
     parts = {
-        'Ramka': [(solid.difference(unary_union([r['pockets'], r['grooves'], r['arrows']])), 0, ARROW_H),
+        'Ramka': [(solid.difference(unary_union([r['mouths'], r['grooves'], r['arrows']])), 0, ARROW_H),
                   (solid.difference(r['pockets'].union(r['grooves'])), ARROW_H, GROOVE_H),
                   (solid.difference(r['pockets']), GROOVE_H, POCKET),
                   (solid.difference(r['windows']), POCKET, POCKET + TAB_H),
