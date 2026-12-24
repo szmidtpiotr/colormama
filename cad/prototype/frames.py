@@ -42,7 +42,7 @@ CAP_WALL = 1.6
 CABLE = 6.5
 
 # Seat for a 3-pin straight header, open to the rear. Stock part #411 measured with calipers;
-# a JST XH header would be 9.9 mm long, so the gauge also has a seat for that length.
+# a JST XH header would be 9.9 mm long, so gauge.py also has a seat for that length.
 HEADER = 10.94, 5.89
 PLUG = HEADER[0] + .3, HEADER[1] + .3
 PLUG_FLOOR = 1.2     # floor behind the header, takes the push of the plug
@@ -302,26 +302,7 @@ def build(l):
     return r, parts
 
 
-def plug_gauge():
-    """Connector seats, 1 to 4 dots: 0.2 mm tighter, as in the caps, 0.2 mm looser, JST XH length."""
-    plate = box(0, 0, 67.5, 14)
-    seats, pins, dots = [], [], []
-    sizes = [(PLUG[0] + d, PLUG[1] + d) for d in (-.2, 0, .2)] + [(10.2, PLUG[1])]
-    for i, (w, h) in enumerate(sizes):
-        c = 9 + 16.5 * i, 8.5
-        seats.append(translate(box(-w / 2, -h / 2, w / 2, h / 2), *c))
-        pins.append(translate(box(-PLUG_PINS[0] / 2, -PLUG_PINS[1] / 2, PLUG_PINS[0] / 2, PLUG_PINS[1] / 2), *c))
-        dots += [circle(c[0] + 2.5 * (k - i / 2), 2.5, 1.5) for k in range(i + 1)]
-    seats, pins, dots = unary_union(seats), unary_union(pins), unary_union(dots)
-    return [(plate.difference(seats.union(dots)), 0, PLUG_MARK), (plate.difference(seats), PLUG_MARK, CAP_PLATE),
-            (plate, CAP_PLATE, CAP_PLATE + PLUG_SKIN),
-            (plate.difference(pins), CAP_PLATE + PLUG_SKIN, CAP_PLATE + PLUG_FLOOR)]
-
-
 if __name__ == '__main__':
-    gauge = stack(plug_gauge())
-    assert gauge.isValid() and len(gauge.Solids()) == 1
-    gauge.exportStl(str(ROOT / 'stl/Probnik-XH.stl'), .02, .1)
     letters = read_letters()
     for name in [a for a in sys.argv[1:] if a != '--step'] or ['O2', 'A7']:
         r, parts = build(letters[name])

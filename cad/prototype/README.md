@@ -6,7 +6,7 @@ Zestaw do próby na stole, bez deski. Zastępuje modele `cad/stl/800/O2.stl` i `
 
 ## Co wydrukować
 
-Najpierw [próbnik diody](stl/Probnik-dioda.stl): gniazda 9,3, 9,5, 9,7 i 9,9 mm, oznaczone od 1 do 4 kropek. **Ramek jeszcze nie drukuj:** mają gniazda Ø10,5 mm, a płytka #1797 zmierzona suwmiarką ma 9,12 mm między ścięciami. Po próbie zmień `SOCKET` i `TAB_IN` w `frames.py` i wygeneruj pliki ponownie. Stary `gauge.stl` ma za duże otwory.
+Najpierw [próbnik](stl/Probnik.stl) (`gauge.py`). Ma cztery gniazda na złącze #411 i dla diody osiem gniazd od 8,9 do 10,3 mm co 0,2 mm, z wytłoczonym rozmiarem. **Ramek jeszcze nie drukuj:** mają gniazda Ø10,5 mm, a płytka #1797 zmierzona suwmiarką ma od 8,9 do 9,12 mm między ścięciami. Po próbie zmień `SOCKET` i `TAB_IN` w `frames.py` i wygeneruj pliki ponownie. Stary `gauge.stl` ma za duże otwory.
 
 | Część | O | A | Materiał |
 | --- | --- | --- | --- |
@@ -28,7 +28,7 @@ Każda część po jednej sztuce, bez podpór, w położeniu z pliku. Warstwa 0,
 
 Każda litera ma w pokrywie gniazdo na jedno proste złącze z pinami (#411 z magazynu, 3 piny, zmierzone 10,94 × 5,89 mm). To wejście litery. Wyjściem jest krótki kabel z wtykiem, wyprowadzony przez otwór Ø6,5 mm. Litery rozłącza się od tyłu, bez zdejmowania ramek z deski.
 
-1. Wydrukuj [Probnik-XH](stl/Probnik-XH.stl) i sprawdź złącze #411 z magazynu. Gniazda z 1, 2 i 3 kropkami mają 11,04 × 5,99, 11,24 × 6,19 i 11,44 × 6,39 mm. W pokrywach jest to z 2 kropkami (`PLUG` w `frames.py`). Czwarte, 10,2 × 6,19 mm, jest na wypadek typowej długości XH 9,9 mm.
+1. Na [próbniku](stl/Probnik.stl) sprawdź złącze #411. Gniazda mają długość 10,2, 11,0, 11,2 i 11,4 mm. W pokrywach jest 11,2 (`PLUG` w `frames.py`), a 10,2 jest na wypadek typowej długości XH 9,9 mm.
 2. Wytnij nożykiem cienką błonkę na dnie gniazda. Skróć piny do ok. 2 mm, przylutuj przewody i przełóż je przez otwór 8 × 3 mm do środka pokrywy. Wycięcia w ściance złącza ustaw po stronie wytłoczonej kreski. Pin przy znaku plus to 5 V, środkowy to dane, ostatni to GND.
 3. Dosuń złącze do dna i zalej otwór z przewodami od środka klejem. Przy wyciąganiu wtyku trzyma je tylko klej.
 4. Plus i minus kabla wyjściowego lutuj wprost do pinów wejścia, a dane do OUT ostatniej diody. Prąd następnych liter nie płynie wtedy przez płytki diod.
