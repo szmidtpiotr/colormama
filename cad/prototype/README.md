@@ -20,7 +20,7 @@ Każda część po jednej sztuce, bez podpór, w położeniu z pliku. Warstwa 0,
 ## Składanie
 
 1. Wciśnij płytki od tyłu ramki. Dioda patrzy w stronę deski, płytka opiera się na czterech ząbkach. Obróć ją tak, żeby strzałka na ramce szła od Din do Dout. Kropka oznacza pierwszą diodę. Przyklej punktowo na brzegu dopiero po teście.
-2. Lutuj od tyłu według arkusza 1:1: [O2](O2-lutowanie-A4.pdf), [A7](A7-lutowanie-A4.pdf). Wszystkie litery i układ całego napisu: [COLORMAMA](COLORMAMA-lutowanie-A4.pdf). Oba rzędy pól (Din i Dout) są odsłonięte, a między gniazdami jest kanalik na trzy przewody. Pola pobiel przed włożeniem płytki, żeby krócej grzać przy plastiku. Kolejność diod jest nowa i pochodzi z [order-800.csv](order-800.csv), a nie z `simulation/output/800-LED.csv`.
+2. Lutuj od tyłu według arkusza 1:1: [O2](O2-lutowanie-A4.pdf), [A7](A7-lutowanie-A4.pdf). Wszystkie litery i układ całego napisu: [COLORMAMA](COLORMAMA-lutowanie-A4.pdf). To samo do oglądania na ekranie: [uklad-diod.html](uklad-diod.html), kopia [artefaktu](https://claude.ai/artifact/1EhPjGX3i4NMdusTaGV9dQ); tworzy ją `python layout_page.py layout_page.html uklad-diod.html`. Oba rzędy pól (Din i Dout) są odsłonięte, a między gniazdami jest kanalik na trzy przewody. Pola pobiel przed włożeniem płytki, żeby krócej grzać przy plastiku. Kolejność diod jest nowa i pochodzi z [order-800.csv](order-800.csv), a nie z `simulation/output/800-LED.csv`.
 3. Wsuń od zewnątrz pokrywy złącze XH 3-pin (sekcja „Złącza między literami”). W O drugie złącze to wyjście do następnej litery.
 4. Złóż pokrywę, ramkę, ciemną uszczelkę 0,6 mm i atrapę. Skręć dwiema śrubami M3 × 25 z nakrętkami. Mleczną płytkę połóż na stopniu od frontu.
 
