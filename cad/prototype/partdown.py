@@ -114,18 +114,18 @@ def turned(r, w, h):
 def header(key, title, l, r):
     """Bought 3-pin XH header in the cap, in cap coordinates."""
     out = ['partdown 2', f'part "Złącze {title}" {{', '  material "PA66" (density: 1140 kg/m3)', '  color "#f4f1e4"', '  bought',
-           '  designation "JST XH 3-pin, B3B-XH-A"', '', length('plate', f.CAP_PLATE, 1.2, 4, 'Grubość pokrywy'), '',
-           '  // rough: wymiary oryginału JST; części #411 nikt jeszcze nie zmierzył',
-           f'  sketch shell_plan on xy(plate) {{ outline = {turned(r, "9.9", "5.75")} }}',
+           '  designation "XH 3-pin, część #411"', '', length('plate', f.CAP_PLATE, 1.2, 4, 'Grubość pokrywy'), '',
+           '  // rough: obrys zmierzony suwmiarką, wysokość i piny z karty JST XH',
+           f'  sketch shell_plan on xy(plate) {{ outline = {turned(r, *map(n, f.HEADER))} }}',
            '  body = extrude(shell_plan, 7, down: true)',
-           f'  sketch hollow_plan on xy(plate - 1.3) {{ hollow = {turned(r, "8.3", "4.15")} }}',
+           f'  sketch hollow_plan on xy(plate - 1.3) {{ hollow = {turned(r, n(f.HEADER[0] - 1.6), n(f.HEADER[1] - 1.6))} }}',
            '  hollow = cut(hollow_plan, depth: 5.7)']
     x, y, a = r['plug']['place']
     pins = [f.placed(f.Point(d, 0), (x, y), a) for d in (-2.5, 0, 2.5)]
     out += ['  sketch pin_plan on xy(plate - 1.3) {']
     out += [f'    p{i} = move(turn(rect(0.64, 0.64), {n(a)} deg), by: [{n(q.x)}, {n(q.y)}])' for i, q in enumerate(pins)]
     out += ['  }', '  pins = extrude(pin_plan, 4.7, down: true)',
-            '  // Końce do lutowania; przebijają błonkę 0,2 mm, której tu nie zaznaczono na pinach',
+            '  // Końce do lutowania; na wysokości błonki 0,2 mm, którą się wycina, pinów nie pokazano',
             f'  sketch tail_plan on xy(plate + {n(f.PLUG_SKIN)}) {{']
     out += [f'    t{i} = move(turn(rect(0.64, 0.64), {n(a)} deg), by: [{n(q.x)}, {n(q.y)}])' for i, q in enumerate(pins)]
     out += ['  }', f'  tails = extrude(tail_plan, {n(3.4 - f.PLUG_SKIN)})']
@@ -152,7 +152,7 @@ def cap(key, title, l, r):
             '  // Wyjście kabla',
             f'  sketch cable_plan on xy {{ hole = circle(d: cable, center: [{n(r["spot"].x)}, {n(r["spot"].y)}]) }}',
             '  cable_hole = cut(cable_plan)',
-            '  // Gniazdo na złącze XH 3-pin, otwarte od tyłu; cienka błonka nad szczeliną do przebicia pinami',
+            '  // Gniazdo na złącze XH 3-pin, otwarte od tyłu; cienka błonka nad otworem do wycięcia nożykiem',
             '  sketch plug_boss_plan on xy(plate) {',
             f'    boss = {turned(r, "plug_w + " + n(2 * f.PLUG_WALL), "plug_h + " + n(2 * f.PLUG_WALL))}', '  }',
             f'  plug_boss = extrude(plug_boss_plan, {n(f.PLUG_FLOOR)})',

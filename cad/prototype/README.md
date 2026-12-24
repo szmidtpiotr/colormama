@@ -26,11 +26,11 @@ Każda część po jednej sztuce, bez podpór, w położeniu z pliku. Warstwa 0,
 
 ## Złącza między literami
 
-Każda litera ma w pokrywie gniazdo na jedno proste złącze z pinami (JST XH 3-pin, B3B-XH-A, 9,9 × 5,75 mm). To wejście litery. Wyjściem jest krótki kabel z wtykiem, wyprowadzony przez otwór Ø6,5 mm. Litery rozłącza się od tyłu, bez zdejmowania ramek z deski.
+Każda litera ma w pokrywie gniazdo na jedno proste złącze z pinami (#411 z magazynu, 3 piny, zmierzone 10,94 × 5,89 mm). To wejście litery. Wyjściem jest krótki kabel z wtykiem, wyprowadzony przez otwór Ø6,5 mm. Litery rozłącza się od tyłu, bez zdejmowania ramek z deski.
 
-1. Wydrukuj [Probnik-XH](stl/Probnik-XH.stl) i sprawdź złącze #411 z magazynu. Gniazda z 1, 2 i 3 kropkami mają 10,0 × 5,85, 10,2 × 6,05 i 10,4 × 6,25 mm. W pokrywach jest środkowe (`PLUG` w `frames.py`).
-2. Przebij pinami cienką błonkę na dnie gniazda. Wycięcia w ściance złącza ustaw po stronie wytłoczonej kreski. Pin przy znaku plus to 5 V, środkowy to dane, ostatni to GND.
-3. Przyklej złącze kroplą kleju, bo przy wyciąganiu wtyku trzyma je tylko klej.
+1. Wydrukuj [Probnik-XH](stl/Probnik-XH.stl) i sprawdź złącze #411 z magazynu. Gniazda z 1, 2 i 3 kropkami mają 11,04 × 5,99, 11,24 × 6,19 i 11,44 × 6,39 mm. W pokrywach jest to z 2 kropkami (`PLUG` w `frames.py`). Czwarte, 10,2 × 6,19 mm, jest na wypadek typowej długości XH 9,9 mm.
+2. Wytnij nożykiem cienką błonkę na dnie gniazda. Skróć piny do ok. 2 mm, przylutuj przewody i przełóż je przez otwór 8 × 3 mm do środka pokrywy. Wycięcia w ściance złącza ustaw po stronie wytłoczonej kreski. Pin przy znaku plus to 5 V, środkowy to dane, ostatni to GND.
+3. Dosuń złącze do dna i zalej otwór z przewodami od środka klejem. Przy wyciąganiu wtyku trzyma je tylko klej.
 4. Plus i minus kabla wyjściowego lutuj wprost do pinów wejścia, a dane do OUT ostatniej diody. Prąd następnych liter nie płynie wtedy przez płytki diod.
 
 Cały napis to 9 złączy z pinami, 9 wtyków i 27 zacisków: 4 wtyki na kablach od sterownika i 5 na wyjściach C1, O2, O4, M6 i M8. Próba O i A to 2 komplety. Według karty JST styk wytrzymuje 3 A przy przewodzie AWG 22 (0,33 mm²). Najdłuższa grupa COL to 43 diody, czyli do ok. 2,6 A przy 60 mA na diodę. Złącza wystają ok. 8 mm za pokrywę, a z zagiętym przewodem napis potrzebuje ok. 30 mm od tyłu deski do ściany.

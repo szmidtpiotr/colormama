@@ -41,12 +41,13 @@ CAP_SPACE = 5.0
 CAP_WALL = 1.6
 CABLE = 6.5
 
-# Seat for a 3-pin straight JST XH header (B3B-XH-A, 9.9 x 5.75 mm), open to the rear.
-# The stock part #411 only looks like XH; confirm with stl/Probnik-XH.stl.
-PLUG = 10.2, 6.05    # seat size
+# Seat for a 3-pin straight header, open to the rear. Stock part #411 measured with calipers;
+# a JST XH header would be 9.9 mm long, so the gauge also has a seat for that length.
+HEADER = 10.94, 5.89
+PLUG = HEADER[0] + .3, HEADER[1] + .3
 PLUG_FLOOR = 1.2     # floor behind the header, takes the push of the plug
-PLUG_SKIN = 0.2      # closed first layer over the pin slot, prints as a clean bridge
-PLUG_PINS = 6.6, 1.6
+PLUG_SKIN = 0.2      # closed first layer over the opening, prints as a clean bridge, cut out by hand
+PLUG_PINS = 8.0, 3.0 # opening for the pins with three AWG 22 wires already soldered on
 PLUG_WALL = 1.2
 PLUG_MARK = 0.6      # depth of the engraved marks
 
@@ -302,13 +303,13 @@ def build(l):
 
 
 def plug_gauge():
-    """Three connector seats, 1 to 3 dots: 0.2 mm tighter, as in the caps, 0.2 mm looser."""
-    w, h = PLUG
-    plate = box(0, 0, 48, 14)
+    """Connector seats, 1 to 4 dots: 0.2 mm tighter, as in the caps, 0.2 mm looser, JST XH length."""
+    plate = box(0, 0, 67.5, 14)
     seats, pins, dots = [], [], []
-    for i, d in enumerate((-.2, 0, .2)):
-        c = 8.5 + 15.5 * i, 8.5
-        seats.append(translate(box(-(w + d) / 2, -(h + d) / 2, (w + d) / 2, (h + d) / 2), *c))
+    sizes = [(PLUG[0] + d, PLUG[1] + d) for d in (-.2, 0, .2)] + [(10.2, PLUG[1])]
+    for i, (w, h) in enumerate(sizes):
+        c = 9 + 16.5 * i, 8.5
+        seats.append(translate(box(-w / 2, -h / 2, w / 2, h / 2), *c))
         pins.append(translate(box(-PLUG_PINS[0] / 2, -PLUG_PINS[1] / 2, PLUG_PINS[0] / 2, PLUG_PINS[1] / 2), *c))
         dots += [circle(c[0] + 2.5 * (k - i / 2), 2.5, 1.5) for k in range(i + 1)]
     seats, pins, dots = unary_union(seats), unary_union(pins), unary_union(dots)

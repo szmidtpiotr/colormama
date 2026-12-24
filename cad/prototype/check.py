@@ -25,8 +25,8 @@ def module(point, angle, diameter):
     return m
 
 
-def header(place, size=(9.9, 5.75)):
-    """JST XH 3-pin header in cap coordinates: housing below the floor, tails 3.4 mm into the wiring space."""
+def header(place, size=f.HEADER):
+    """3-pin header in cap coordinates: housing below the floor, tails 3.4 mm into the wiring space."""
     t = trimesh.transformations
     parts = [trimesh.creation.box((*size, 7), transform=t.translation_matrix([0, 0, f.CAP_PLATE - 3.5]))]
     parts += [trimesh.creation.box((.64, .64, 3.4), transform=t.translation_matrix([x, 0, f.CAP_PLATE + 1.7])) for x in (-2.5, 0, 2.5)]
@@ -86,7 +86,7 @@ for name in sys.argv[1:] or ['O2', 'A7']:
     plug.apply_translation([0, 0, -top])
     skin = 3 * .64 ** 2 * f.PLUG_SKIN             # the tails only pierce the thin skin
     assert volume(parts['Pokrywa'], plug) < skin + .02, (name, 'connector does not fit the cap')
-    big = header(r['plug']['place'], (10.4, 6.25))
+    big = header(r['plug']['place'], (f.PLUG[0] + .2, f.PLUG[1] + .2))
     big.apply_translation([0, 0, -top])
     assert volume(parts['Pokrywa'], big) > 1, (name, 'seat does not hold the connector')
     tails = -plug.bounds[1][2]
