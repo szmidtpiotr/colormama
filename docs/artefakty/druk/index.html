@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Ramki i pokrywy do druku</title>
+<meta name="claude:search" content="Pliki STL ramek i pokryw liter COLORMAMA z obrazkami, podzielone na płyty drukarki 3D. Każdą część można obejrzeć i pobrać. Druk 3D, modele, płyty.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111517);--ink:light-dark(#14252b,#eef3f4);--soft:light-dark(#51636a,#a9b8bd);--line:light-dark(#d5dcde,#34403f);--teal:light-dark(#0d6f70,#45c4c3);--red:light-dark(#c2281c,#ff8a7a);--blue:light-dark(#2257c4,#8db4ff);--green:light-dark(#157a3a,#5fd08a);--field:light-dark(#f1e4cf,#2b241a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:auto;padding:24px 16px 56px}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Arial,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:30px;margin-top:44px}h3{font-size:21px}
+p{margin:8px 0;max-width:68ch}.soft{color:var(--soft)}img{max-width:100%;height:auto;display:block}
+button{font:600 16px Barlow,Arial,sans-serif;min-height:44px;padding:8px 16px;border:2px solid var(--teal);border-radius:6px;background:transparent;color:var(--teal);cursor:pointer}
+button[aria-pressed=true],button.main{background:var(--teal);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+a{color:var(--teal)}.row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}[hidden]{display:none!important}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:20px;margin-top:14px}
+.parts div{display:flex;flex-direction:column;gap:4px}.parts img{width:100%;aspect-ratio:8/7;object-fit:contain}.parts button{align-self:start}
+section{border-top:1px solid var(--line);margin-top:30px}section h2{margin-top:22px}
+</style></head><body><main>
+<h1>Ramki i pokrywy do druku</h1>
+<p>Aktualne pliki STL liter COLORMAMA, ułożone według płyt. Najpierw drukujemy same ramki, a pokrywy dopiero przy lutowaniu diod.</p>
+<p>PETG, warstwa 0,2 mm, bez podpór, w położeniu z pliku. Nie skaluj. Gniazda diod mają 9,8 mm średnicy i 2,8 mm głębokości.</p>
+<p>Ostatniej litery A nie ma na liście, bo jest już wydrukowana ze starszej wersji. Pokrywy A9 i ramki A9 z paczki ramki-v7.zip nie drukuj.</p>
+<p>Złożone litery obejrzysz w <a href="https://claude.ai/artifact/SRVyR7PVdwF81FEq6BnXVB">modelu całego szyldu</a>, a przewody w <a href="https://claude.ai/artifact/1EhPjGX3i4NMdusTaGV9dQ">układzie diod</a>.</p>
+<p id="msg" class="soft" role="status"></p><div id="all"></div>
+</main><script>{
+const P=[['Płyta 1: ramki C i O','Wydrukowana 24 grudnia o 14:06.',['C1-Ramka','O2-Ramka']],
+['Płyta 2: ramki L, O i R','Druk uruchomiony 24 grudnia o 14:51, ok. 2 godz. 45 min, 56 g.',['L3-Ramka','O4-Ramka','R5-Ramka']],
+['Płyta 3: ramki M, A i M','3 godz. 6 min, 69 g.',['M6-Ramka','A7-Ramka','M8-Ramka']],
+['Płyta 4: pokrywy C, O, L i O','1 godz. 54 min, 59 g. C i oba O mają gniazda IN i OUT, L tylko IN.',['C1-Pokrywa','O2-Pokrywa','L3-Pokrywa','O4-Pokrywa']],
+['Płyta 5: pokrywy R, M, A i M','2 godz. 12 min, 71 g. Oba M mają gniazda IN i OUT, R i A tylko IN.',['R5-Pokrywa','M6-Pokrywa','A7-Pokrywa','M8-Pokrywa']],
+['Zestaw do próby na stole','Atrapa zastępuje deskę 25 mm, a mleczna płytka żywicę. Do samego szyldu nie są potrzebne.',['O2-Atrapa','O2-Mleczna','A7-Atrapa','A7-Mleczna']]];
+const S={'C1-Ramka':'80 × 114 × 8,2','O2-Ramka':'92 × 121 × 8,2','L3-Ramka':'69 × 110 × 8,2','O4-Ramka':'92 × 121 × 8,2','R5-Ramka':'72 × 111 × 8,2','M6-Ramka':'96 × 110 × 8,2','A7-Ramka':'91 × 110 × 8,2','M8-Ramka':'96 × 110 × 8,2','O2-Atrapa':'92 × 121 × 25','A7-Atrapa':'91 × 110 × 25','O2-Mleczna':'84 × 84 × 2,5','A7-Mleczna':'83 × 74 × 2,5'};
+const size=n=>S[n]||S[n.replace('Pokrywa','Ramka')].replace('8,2','7'),$=i=>document.getElementById(i);
+$('all').innerHTML=P.map(([t,d,l])=>`<section><h2>${t}</h2><p>${d}</p><div class="parts">${l.map(n=>`<div><img src="${n}.png" alt="Render części ${n}" loading="lazy"><h3>${n}</h3><span class="soft">${size(n)} mm</span><button data-f="${n}.stl" hidden aria-label="Pobierz ${n}.stl">Pobierz STL</button></div>`).join('')}</div></section>`).join('');
+(async()=>{const dl=await window.claude?.use?.('downloads');if(!dl)return;
+for(const b of document.querySelectorAll('[data-f]')){b.hidden=false;b.onclick=async()=>{b.disabled=true;$('msg').textContent='';const f=b.dataset.f;try{const r=await fetch(f);if(!r.ok)throw Error(f);await dl.save({filename:f,data:await r.blob()})}catch(e){if(e.code!=='declined'){b.textContent='Nie udało się, spróbuj ponownie'}}b.disabled=false}}})();
+}</script></body></html>
