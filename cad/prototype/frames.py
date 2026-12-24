@@ -98,6 +98,8 @@ def directions(leds):
     for i, p in enumerate(leds):
         a = leds[i - 1] if i and math.dist(leds[i - 1], p) < 16 else p
         b = leds[i + 1] if i + 1 < len(leds) and math.dist(leds[i + 1], p) < 16 else p
+        if a is b:       # no close neighbour: point at the next module, or away from the previous one
+            a, b = (p, leds[i + 1]) if i + 1 < len(leds) else (leds[i - 1], p)
         out.append(math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])))
     return out
 

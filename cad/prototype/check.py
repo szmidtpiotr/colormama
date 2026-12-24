@@ -58,6 +58,8 @@ for name in sys.argv[1:] or ['O2', 'A7']:
         for net, row, g in f.pads(p, a):
             assert r['pockets'].contains(g.buffer(.4)), (name, 'pad covered', i, net, row)
     for i, w in enumerate(links, 1):
+        if math.dist(pts[i - 1], pts[i]) > 16:
+            continue                              # loose wires between strokes may cross, they are insulated
         assert not any(a.crosses(b) for a, b in combinations(w.values(), 2)), (name, 'wires cross', i)
     over = [i for i, w in enumerate(links, 1) if not all(open_back.buffer(.01).contains(q.buffer(.65)) for q in w.values())]
     span = [q.length for w in links for q in w.values()]
