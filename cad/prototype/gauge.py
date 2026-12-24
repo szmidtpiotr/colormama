@@ -59,6 +59,7 @@ def gauge():
             (seat_plate.difference(pins.union(front)), thick - MARK, thick)]
 
 
-shape = f.stack(gauge())
-assert shape.isValid() and len(shape.Solids()) == 1
-shape.exportStl(str(f.ROOT / 'stl/Probnik.stl'), .02, .1)
+if __name__ == '__main__':
+    shape = f.stack(gauge())
+    assert shape.isValid() and len(shape.Solids()) == 1
+    shape.exportStl(str(f.ROOT / 'stl/Probnik.stl'), .02, .1)
