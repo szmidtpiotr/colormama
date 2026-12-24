@@ -6,7 +6,7 @@ Zestaw do próby na stole, bez deski. Zastępuje modele `cad/stl/800/O2.stl` i `
 
 ## Co wydrukować
 
-Najpierw [próbnik gniazd](../stl/gauge.stl). Gniazda w ramkach mają Ø10,5 mm. Jeśli płytka pasuje do innego otworu, zmień `SOCKET` w `frames.py` i wygeneruj pliki ponownie.
+Najpierw [próbnik diody](stl/Probnik-dioda.stl): gniazda 9,3, 9,5, 9,7 i 9,9 mm, oznaczone od 1 do 4 kropek. **Ramek jeszcze nie drukuj:** mają gniazda Ø10,5 mm, a płytka #1797 zmierzona suwmiarką ma 9,12 mm między ścięciami. Po próbie zmień `SOCKET` i `TAB_IN` w `frames.py` i wygeneruj pliki ponownie. Stary `gauge.stl` ma za duże otwory.
 
 | Część | O | A | Materiał |
 | --- | --- | --- | --- |
