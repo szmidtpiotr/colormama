@@ -21,17 +21,20 @@ a{color:var(--teal)}.row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}[hidd
 section{border-top:1px solid var(--line);margin-top:30px}section h2{margin-top:22px}
 </style></head><body><main>
 <h1>Ramki i pokrywy do druku</h1>
-<p>Aktualne pliki STL liter COLORMAMA, ułożone według płyt. Najpierw drukujemy same ramki, a pokrywy dopiero przy lutowaniu diod.</p>
+<p>Aktualne pliki STL liter COLORMAMA, ułożone według płyt. Wszystkie ramki i pokrywy są już wydrukowane, pliki zostają na dodruk.</p>
 <p>PETG, warstwa 0,2 mm, bez podpór, w położeniu z pliku. Nie skaluj. Gniazda diod mają 9,8 mm średnicy i 2,8 mm głębokości.</p>
 <p>Ostatniej litery A nie ma na liście, bo jest już wydrukowana ze starszej wersji. Pokrywy A9 i ramki A9 z paczki ramki-v7.zip nie drukuj.</p>
 <p>Złożone litery obejrzysz w <a href="https://claude.ai/artifact/SRVyR7PVdwF81FEq6BnXVB">modelu całego szyldu</a>, a przewody w <a href="https://claude.ai/artifact/1EhPjGX3i4NMdusTaGV9dQ">układzie diod</a>.</p>
 <p id="msg" class="soft" role="status"></p><div id="all"></div>
 </main><script>{
 const P=[['Płyta 1: ramki C i O','Wydrukowana 24 grudnia o 14:06.',['C1-Ramka','O2-Ramka']],
-['Płyta 2: ramki L, O i R','Druk uruchomiony 24 grudnia o 14:51, ok. 2 godz. 45 min, 56 g.',['L3-Ramka','O4-Ramka','R5-Ramka']],
-['Płyta 3: ramki M, A i M','3 godz. 6 min, 69 g.',['M6-Ramka','A7-Ramka','M8-Ramka']],
-['Płyta 4: pokrywy C, O, L i O','1 godz. 54 min, 59 g. C i oba O mają gniazda IN i OUT, L tylko IN.',['C1-Pokrywa','O2-Pokrywa','L3-Pokrywa','O4-Pokrywa']],
-['Płyta 5: pokrywy R, M, A i M','2 godz. 12 min, 71 g. Oba M mają gniazda IN i OUT, R i A tylko IN.',['R5-Pokrywa','M6-Pokrywa','A7-Pokrywa','M8-Pokrywa']],
+['Płyta 2: ramki O i R','Wydrukowana 24 grudnia o 17:06. Ramka L odkleiła się i została pominięta, jest na płycie 3a.',['O4-Ramka','R5-Ramka']],
+['Płyta 3a: ramki L i A','Wydrukowana 24 grudnia o 18:41. Od tej płyty części leżą na środku stołu, z brimem 8 mm.',['L3-Ramka','A7-Ramka']],
+['Płyta 3b: obie ramki M','Wydrukowana 24 grudnia o 21:07. To ostatnie ramki.',['M6-Ramka','M8-Ramka']],
+['Płyta 4a: pokrywy C i M','Wydrukowana 24 grudnia o 22:57. Obie mają gniazda IN i OUT.',['C1-Pokrywa','M6-Pokrywa']],
+['Płyta 4b: pokrywy L i M','Wydrukowana 25 grudnia o 0:09. M ma gniazda IN i OUT, L tylko IN.',['L3-Pokrywa','M8-Pokrywa']],
+['Płyta 5a: pokrywy O i A','Wydrukowana 25 grudnia o 10:05. O ma gniazda IN i OUT, A tylko IN.',['O2-Pokrywa','A7-Pokrywa']],
+['Płyta 5b: pokrywy O i R','Wydrukowana 25 grudnia o 11:38. O ma gniazda IN i OUT, R tylko IN.',['O4-Pokrywa','R5-Pokrywa']],
 ['Zestaw do próby na stole','Atrapa zastępuje deskę 25 mm, a mleczna płytka żywicę. Do samego szyldu nie są potrzebne.',['O2-Atrapa','O2-Mleczna','A7-Atrapa','A7-Mleczna']]];
 const S={'C1-Ramka':'80 × 114 × 8,2','O2-Ramka':'92 × 121 × 8,2','L3-Ramka':'69 × 110 × 8,2','O4-Ramka':'92 × 121 × 8,2','R5-Ramka':'72 × 111 × 8,2','M6-Ramka':'96 × 110 × 8,2','A7-Ramka':'91 × 110 × 8,2','M8-Ramka':'96 × 110 × 8,2','O2-Atrapa':'92 × 121 × 25','A7-Atrapa':'91 × 110 × 25','O2-Mleczna':'84 × 84 × 2,5','A7-Mleczna':'83 × 74 × 2,5'};
 const size=n=>S[n]||S[n.replace('Pokrywa','Ramka')].replace('8,2','7'),$=i=>document.getElementById(i);
