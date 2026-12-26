@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Ramki i pokrywy do druku</title>
+<meta name="claude:search" content="Pliki STL ramek i pokryw liter COLORMAMA z obrazkami, podzielone na płyty drukarki 3D. Każdą część można obejrzeć i pobrać. Druk 3D, modele, płyty.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111517);--ink:light-dark(#14252b,#eef3f4);--soft:light-dark(#51636a,#a9b8bd);--line:light-dark(#d5dcde,#34403f);--teal:light-dark(#0d6f70,#45c4c3);--red:light-dark(#c2281c,#ff8a7a);--blue:light-dark(#2257c4,#8db4ff);--green:light-dark(#157a3a,#5fd08a);--field:light-dark(#f1e4cf,#2b241a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:auto;padding:24px 16px 56px}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Arial,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:30px;margin-top:44px}h3{font-size:21px}
+p{margin:8px 0;max-width:68ch}.soft{color:var(--soft)}img{max-width:100%;height:auto;display:block}
+button{font:600 16px Barlow,Arial,sans-serif;min-height:44px;padding:8px 16px;border:2px solid var(--teal);border-radius:6px;background:transparent;color:var(--teal);cursor:pointer}
+button[aria-pressed=true],button.main{background:var(--teal);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+a{color:var(--teal)}.row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}[hidden]{display:none!important}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:20px;margin-top:14px}
+.parts div{display:flex;flex-direction:column;gap:4px}.parts img{width:100%;aspect-ratio:8/7;object-fit:contain}.parts button{align-self:start}
+section{border-top:1px solid var(--line);margin-top:30px}section h2{margin-top:22px}
+</style></head><body><main>
+<h1>Ramki i pokrywy do druku</h1>
+<p>Aktualne pliki STL liter COLORMAMA, ułożone według płyt. Wszystkie ramki i pokrywy są już wydrukowane, pliki zostają na dodruk.</p>
+<p>PETG, warstwa 0,2 mm, bez podpór, w położeniu z pliku. Nie skaluj. Gniazda diod mają 9,8 mm średnicy i 2,8 mm głębokości.</p>
+<p>Ramki i pokrywy ostatniej litery A nie ma na liście, bo są już wydrukowane ze starszej wersji. Przesłona A9 do niej pasuje według modelu. Pokrywy A9 i ramki A9 z paczki ramki-v7.zip nie drukuj.</p>
+<p>Złożone litery obejrzysz w <a href="https://claude.ai/artifact/SRVyR7PVdwF81FEq6BnXVB">modelu całego szyldu</a>, przesłony w <a href="https://claude.ai/artifact/3wNS2wRdiugn6PXEYapSjC">modelu przesłon</a>, a przewody w <a href="https://claude.ai/artifact/1EhPjGX3i4NMdusTaGV9dQ">układzie diod</a>.</p>
+<p id="msg" class="soft" role="status"></p><div id="all"></div>
+</main><script>{
+const P=[['Przesłony tymczasowe','Nakładane od przodu, z przezroczystego PETG. Rant wchodzi 2 mm w literę, kołnierz opiera się na jej krawędzi. Jeszcze niewydrukowane, zacznij od jednej na próbę. Na obrazkach strona z rantem.',['C1-Przeslona','O2-Przeslona','L3-Przeslona','O4-Przeslona','R5-Przeslona','M6-Przeslona','A7-Przeslona','M8-Przeslona','A9-Przeslona']],
+['Płyta 1: ramki C i O','Wydrukowana 24 grudnia o 14:06.',['C1-Ramka','O2-Ramka']],
+['Płyta 2: ramki O i R','Wydrukowana 24 grudnia o 17:06. Ramka L odkleiła się i została pominięta, jest na płycie 3a.',['O4-Ramka','R5-Ramka']],
+['Płyta 3a: ramki L i A','Wydrukowana 24 grudnia o 18:41. Od tej płyty części leżą na środku stołu, z brimem 8 mm.',['L3-Ramka','A7-Ramka']],
+['Płyta 3b: obie ramki M','Wydrukowana 24 grudnia o 21:07. To ostatnie ramki.',['M6-Ramka','M8-Ramka']],
+['Płyta 4a: pokrywy C i M','Wydrukowana 24 grudnia o 22:57. Obie mają gniazda IN i OUT.',['C1-Pokrywa','M6-Pokrywa']],
+['Płyta 4b: pokrywy L i M','Wydrukowana 25 grudnia o 0:09. M ma gniazda IN i OUT, L tylko IN.',['L3-Pokrywa','M8-Pokrywa']],
+['Płyta 5a: pokrywy O i A','Wydrukowana 25 grudnia o 10:05. O ma gniazda IN i OUT, A tylko IN.',['O2-Pokrywa','A7-Pokrywa']],
+['Płyta 5b: pokrywy O i R','Wydrukowana 25 grudnia o 11:38. O ma gniazda IN i OUT, R tylko IN.',['O4-Pokrywa','R5-Pokrywa']],
+['Zestaw do próby na stole','Atrapa zastępuje deskę 25 mm, a mleczna płytka żywicę. Do samego szyldu nie są potrzebne.',['O2-Atrapa','O2-Mleczna','A7-Atrapa','A7-Mleczna']]];
+const S={'C1-Przeslona':'76 × 81 × 3,6','O2-Przeslona':'88 × 88 × 3,6','L3-Przeslona':'66 × 78 × 3,6','O4-Przeslona':'88 × 88 × 3,6','R5-Przeslona':'68 × 78 × 3,6','M6-Przeslona':'93 × 78 × 3,6','A7-Przeslona':'87 × 78 × 3,6','M8-Przeslona':'93 × 78 × 3,6','A9-Przeslona':'87 × 78 × 3,6','C1-Ramka':'80 × 114 × 8,2','O2-Ramka':'92 × 121 × 8,2','L3-Ramka':'69 × 110 × 8,2','O4-Ramka':'92 × 121 × 8,2','R5-Ramka':'72 × 111 × 8,2','M6-Ramka':'96 × 110 × 8,2','A7-Ramka':'91 × 110 × 8,2','M8-Ramka':'96 × 110 × 8,2','O2-Atrapa':'92 × 121 × 25','A7-Atrapa':'91 × 110 × 25','O2-Mleczna':'84 × 84 × 2,5','A7-Mleczna':'83 × 74 × 2,5'};
+const size=n=>S[n]||S[n.replace('Pokrywa','Ramka')].replace('8,2','7'),$=i=>document.getElementById(i);
+$('all').innerHTML=P.map(([t,d,l])=>`<section><h2>${t}</h2><p>${d}</p><div class="parts">${l.map(n=>`<div><img src="${n}.png" alt="Render części ${n}" loading="lazy"><h3>${n}</h3><span class="soft">${size(n)} mm</span><button data-f="${n}.stl" hidden aria-label="Pobierz ${n}.stl">Pobierz STL</button></div>`).join('')}</div></section>`).join('');
+(async()=>{const dl=await window.claude?.use?.('downloads');if(!dl)return;
+for(const b of document.querySelectorAll('[data-f]')){b.hidden=false;b.onclick=async()=>{b.disabled=true;$('msg').textContent='';const f=b.dataset.f;try{const r=await fetch(f);if(!r.ok)throw Error(f);await dl.save({filename:f,data:await r.blob()})}catch(e){if(e.code!=='declined'){b.textContent='Nie udało się, spróbuj ponownie'}}b.disabled=false}}})();
+}</script></body></html>

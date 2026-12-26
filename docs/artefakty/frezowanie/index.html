@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Frezowanie liter w desce</title>
+<meta name="claude:search" content="Rysunek frezowania napisu COLORMAMA w desce, od frontu i od tyłu, z opisem warstw DXF. Szablony do pilnika dla każdej litery i wybrany format deski. Można pobrać pliki DXF i PDF. CNC, deska, szablony.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111517);--ink:light-dark(#14252b,#eef3f4);--soft:light-dark(#51636a,#a9b8bd);--line:light-dark(#d5dcde,#34403f);--teal:light-dark(#0d6f70,#45c4c3);--red:light-dark(#c2281c,#ff8a7a);--blue:light-dark(#2257c4,#8db4ff);--green:light-dark(#157a3a,#5fd08a);--field:light-dark(#f1e4cf,#2b241a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:auto;padding:24px 16px 56px}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Arial,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:30px;margin-top:44px}h3{font-size:21px}
+p{margin:8px 0;max-width:68ch}.soft{color:var(--soft)}img{max-width:100%;height:auto;display:block}
+button{font:600 16px Barlow,Arial,sans-serif;min-height:44px;padding:8px 16px;border:2px solid var(--teal);border-radius:6px;background:transparent;color:var(--teal);cursor:pointer}
+button[aria-pressed=true],button.main{background:var(--teal);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+a{color:var(--teal)}.row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}[hidden]{display:none!important}
+.board{background:var(--field);border-radius:8px;overflow-x:auto}.board svg{display:block;width:100%;min-width:600px;height:auto}
+ul.key{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 24px}.key b{display:block}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:14px}#sheet{background:#fff;border:1px solid var(--line);border-radius:8px;width:100%}
+@media(max-width:680px){.two{grid-template-columns:minmax(0,1fr)}}
+</style></head><body><main>
+<h1>Frezowanie liter w desce</h1>
+<p>Litery na wylot w desce ok. 1000 × 335 mm, napis 800 mm. Otwory pasują do drukowanych ramek. Deskę frezujemy dopiero po udanej próbie ramek.</p>
+<div class="row"><button id="b-front" aria-pressed="true">Od frontu</button><button id="b-tyl" aria-pressed="false">Od tyłu, w lustrze</button><button id="dxf" class="main" hidden>Pobierz oba DXF (ZIP)</button></div>
+<div class="board"><svg id="draw" viewBox="-512 -180 1024 360" role="img" aria-label="Rysunek frezowania"></svg></div>
+<p id="which" aria-live="polite"></p><p id="msg" class="soft" role="status"></p>
+<ul class="key">
+<li><b style="color:var(--red)">LITERY</b>Frez wewnątrz linii.</li>
+<li><b style="color:var(--blue)">SRODKI</b>Frez na zewnątrz linii. Kawałek w środku zachowaj.</li>
+<li><b style="color:var(--green)">WKRETY</b>Tylko w pliku od tyłu: otwory Ø2 mm, głębokość 10 mm.</li>
+<li><b class="soft">NIE_FREZOWAC</b>Obrys deski, opis i punkt zerowy.</li></ul>
+<h2>Ustawienia w programie do frezarki</h2>
+<p>Użyj jednego z plików, nie obu. Jednostki to milimetry, skala 1:1, a X0 Y0 wypada w środku napisu. Korektę promienia frezu włącz raz, w programie.</p>
+<p>Frez 4–6 mm nie jest jeszcze wybrany. Narożniki są przygotowane pod Ø4 mm. Większy frez zostawi w nich więcej drewna do spiłowania.</p>
+<h2>Szablony do pilnika</h2>
+<div class="two"><img id="sheet" alt=""><div>
+<p>Wybierz literę. Czarna linia to docelowy kształt, a kolor pokazuje nadmiar drewna po frezie Ø3 i Ø4 mm. Zielone kółka zaznaczają miejsca do poprawki.</p>
+<div class="row" id="letters"></div>
+<p>Do przykładania do deski wydrukuj PDF bez skalowania i sprawdź linijką odcinek 100 mm. Podgląd na ekranie nie jest w skali.</p>
+<div class="row"><button id="pdf" class="main" hidden>Pobierz PDF 1:1</button></div></div></div>
+<h2>Wybrany format deski</h2>
+<p>Oflis z obu stron, deska tylko skrócona do ok. 1000 mm. Dokładna grubość i gatunek są jeszcze do potwierdzenia.</p>
+<img src="deska.jpg" alt="Wizualizacja: kolorowy napis Colormama na desce z naturalną krawędzią u góry i u dołu" style="border-radius:8px">
+</main><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i),N=['C1','O2','L3','O4','R5','M6','A7','M8','A9'],F=['COLORMAMA-800-FRONT.dxf','COLORMAMA-800-TYL.dxf'];let D;
+const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u);return r};
+const show=s=>{const d=D[s];$('b-front').setAttribute('aria-pressed',s==='FRONT');$('b-tyl').setAttribute('aria-pressed',s==='TYL');
+$('draw').innerHTML=`<rect x="-500" y="-167.5" width="1000" height="335" fill="none" stroke="var(--soft)"/><path d="${d.LITERY}" fill="none" stroke="var(--red)" stroke-width="1.8"/><path d="${d.SRODKI}" fill="none" stroke="var(--blue)" stroke-width="1.8"/>${d.WKRETY.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--green)"/>`).join('')}<path d="M-8 0H8M0 -8V8" stroke="var(--ink)"/><path d="M4 6L18 66" stroke="var(--ink)" stroke-width=".7"/><text x="8" y="82" font-size="15" fill="var(--ink)">X0 Y0</text><g fill="var(--soft)" font-size="15"><text x="-490" y="-146">1000 mm</text><text x="-490" y="156">335 mm</text></g>`;
+$('which').textContent=s==='FRONT'?'Plik COLORMAMA-800-FRONT.dxf: napis czytelny, bez otworów na wkręty.':'Plik COLORMAMA-800-TYL.dxf: napis w lustrze, z otworami pod wkręty ramek. Zielone punkty są powiększone.'};
+get('rysunek.json').then(r=>r.json()).then(d=>{D=d;show('FRONT')}).catch(()=>$('which').textContent='Nie udało się wczytać rysunku. Odśwież stronę.');
+$('b-front').onclick=()=>D&&show('FRONT');$('b-tyl').onclick=()=>D&&show('TYL');
+const pick=i=>{$('sheet').src=`pilnik-${i+1}.png`;$('sheet').alt=`Szablon do pilnika, litera ${N[i]}`;[...$('letters').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j))};
+$('letters').innerHTML=N.map(n=>`<button>${n}</button>`).join('');[...$('letters').children].forEach((b,i)=>b.onclick=()=>pick(i));pick(0);
+(async()=>{const dl=await window.claude?.use?.('downloads');if(!dl)return;
+const save=async(b,f)=>{b.disabled=true;$('msg').textContent='';try{await dl.save(await f())}catch(e){if(e.code!=='declined')$('msg').textContent='Nie udało się pobrać pliku. Spróbuj ponownie.'}b.disabled=false};
+$('dxf').hidden=$('pdf').hidden=false;
+$('dxf').onclick=()=>save($('dxf'),async()=>{const z=new JSZip();for(const f of F)z.file(f,await(await get(f+'.txt')).text());return{filename:'COLORMAMA-DXF.zip',data:await z.generateAsync({type:'blob',compression:'DEFLATE'})}});
+$('pdf').onclick=()=>save($('pdf'),async()=>({filename:'szablon-do-pilnika-A4.pdf',data:await(await get('szablon-do-pilnika-A4.pdf')).blob()}));})();
+}</script></body></html>
