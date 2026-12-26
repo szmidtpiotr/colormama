@@ -44,7 +44,7 @@ Image.open(src / 'deska-warianty.png').convert('RGB').crop((110, 100, 2130, 835)
 
 prints = ROOT / 'druk'
 for p in png.glob('*.png'):
-    if p.stem.startswith('A9'):
+    if p.stem in ('A9-Ramka', 'A9-Pokrywa'):
         continue  # already printed from the older set
     Image.open(p).quantize(96).save(prints / p.name, optimize=True)
     shutil.copy(stl / f'{p.stem}.stl', prints)

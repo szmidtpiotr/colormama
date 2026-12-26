@@ -23,11 +23,12 @@ section{border-top:1px solid var(--line);margin-top:30px}section h2{margin-top:2
 <h1>Ramki i pokrywy do druku</h1>
 <p>Aktualne pliki STL liter COLORMAMA, ułożone według płyt. Wszystkie ramki i pokrywy są już wydrukowane, pliki zostają na dodruk.</p>
 <p>PETG, warstwa 0,2 mm, bez podpór, w położeniu z pliku. Nie skaluj. Gniazda diod mają 9,8 mm średnicy i 2,8 mm głębokości.</p>
-<p>Ostatniej litery A nie ma na liście, bo jest już wydrukowana ze starszej wersji. Pokrywy A9 i ramki A9 z paczki ramki-v7.zip nie drukuj.</p>
-<p>Złożone litery obejrzysz w <a href="https://claude.ai/artifact/SRVyR7PVdwF81FEq6BnXVB">modelu całego szyldu</a>, a przewody w <a href="https://claude.ai/artifact/1EhPjGX3i4NMdusTaGV9dQ">układzie diod</a>.</p>
+<p>Ramki i pokrywy ostatniej litery A nie ma na liście, bo są już wydrukowane ze starszej wersji. Przesłona A9 do niej pasuje według modelu. Pokrywy A9 i ramki A9 z paczki ramki-v7.zip nie drukuj.</p>
+<p>Złożone litery obejrzysz w <a href="https://claude.ai/artifact/SRVyR7PVdwF81FEq6BnXVB">modelu całego szyldu</a>, przesłony w <a href="https://claude.ai/artifact/3wNS2wRdiugn6PXEYapSjC">modelu przesłon</a>, a przewody w <a href="https://claude.ai/artifact/1EhPjGX3i4NMdusTaGV9dQ">układzie diod</a>.</p>
 <p id="msg" class="soft" role="status"></p><div id="all"></div>
 </main><script>{
-const P=[['Płyta 1: ramki C i O','Wydrukowana 24 grudnia o 14:06.',['C1-Ramka','O2-Ramka']],
+const P=[['Przesłony tymczasowe','Nakładane od przodu, z przezroczystego PETG. Rant wchodzi 2 mm w literę, kołnierz opiera się na jej krawędzi. Jeszcze niewydrukowane, zacznij od jednej na próbę. Na obrazkach strona z rantem.',['C1-Przeslona','O2-Przeslona','L3-Przeslona','O4-Przeslona','R5-Przeslona','M6-Przeslona','A7-Przeslona','M8-Przeslona','A9-Przeslona']],
+['Płyta 1: ramki C i O','Wydrukowana 24 grudnia o 14:06.',['C1-Ramka','O2-Ramka']],
 ['Płyta 2: ramki O i R','Wydrukowana 24 grudnia o 17:06. Ramka L odkleiła się i została pominięta, jest na płycie 3a.',['O4-Ramka','R5-Ramka']],
 ['Płyta 3a: ramki L i A','Wydrukowana 24 grudnia o 18:41. Od tej płyty części leżą na środku stołu, z brimem 8 mm.',['L3-Ramka','A7-Ramka']],
 ['Płyta 3b: obie ramki M','Wydrukowana 24 grudnia o 21:07. To ostatnie ramki.',['M6-Ramka','M8-Ramka']],
@@ -36,7 +37,7 @@ const P=[['Płyta 1: ramki C i O','Wydrukowana 24 grudnia o 14:06.',['C1-Ramka',
 ['Płyta 5a: pokrywy O i A','Wydrukowana 25 grudnia o 10:05. O ma gniazda IN i OUT, A tylko IN.',['O2-Pokrywa','A7-Pokrywa']],
 ['Płyta 5b: pokrywy O i R','Wydrukowana 25 grudnia o 11:38. O ma gniazda IN i OUT, R tylko IN.',['O4-Pokrywa','R5-Pokrywa']],
 ['Zestaw do próby na stole','Atrapa zastępuje deskę 25 mm, a mleczna płytka żywicę. Do samego szyldu nie są potrzebne.',['O2-Atrapa','O2-Mleczna','A7-Atrapa','A7-Mleczna']]];
-const S={'C1-Ramka':'80 × 114 × 8,2','O2-Ramka':'92 × 121 × 8,2','L3-Ramka':'69 × 110 × 8,2','O4-Ramka':'92 × 121 × 8,2','R5-Ramka':'72 × 111 × 8,2','M6-Ramka':'96 × 110 × 8,2','A7-Ramka':'91 × 110 × 8,2','M8-Ramka':'96 × 110 × 8,2','O2-Atrapa':'92 × 121 × 25','A7-Atrapa':'91 × 110 × 25','O2-Mleczna':'84 × 84 × 2,5','A7-Mleczna':'83 × 74 × 2,5'};
+const S={'C1-Przeslona':'76 × 81 × 3,6','O2-Przeslona':'88 × 88 × 3,6','L3-Przeslona':'66 × 78 × 3,6','O4-Przeslona':'88 × 88 × 3,6','R5-Przeslona':'68 × 78 × 3,6','M6-Przeslona':'93 × 78 × 3,6','A7-Przeslona':'87 × 78 × 3,6','M8-Przeslona':'93 × 78 × 3,6','A9-Przeslona':'87 × 78 × 3,6','C1-Ramka':'80 × 114 × 8,2','O2-Ramka':'92 × 121 × 8,2','L3-Ramka':'69 × 110 × 8,2','O4-Ramka':'92 × 121 × 8,2','R5-Ramka':'72 × 111 × 8,2','M6-Ramka':'96 × 110 × 8,2','A7-Ramka':'91 × 110 × 8,2','M8-Ramka':'96 × 110 × 8,2','O2-Atrapa':'92 × 121 × 25','A7-Atrapa':'91 × 110 × 25','O2-Mleczna':'84 × 84 × 2,5','A7-Mleczna':'83 × 74 × 2,5'};
 const size=n=>S[n]||S[n.replace('Pokrywa','Ramka')].replace('8,2','7'),$=i=>document.getElementById(i);
 $('all').innerHTML=P.map(([t,d,l])=>`<section><h2>${t}</h2><p>${d}</p><div class="parts">${l.map(n=>`<div><img src="${n}.png" alt="Render części ${n}" loading="lazy"><h3>${n}</h3><span class="soft">${size(n)} mm</span><button data-f="${n}.stl" hidden aria-label="Pobierz ${n}.stl">Pobierz STL</button></div>`).join('')}</div></section>`).join('');
 (async()=>{const dl=await window.claude?.use?.('downloads');if(!dl)return;
