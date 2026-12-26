@@ -69,6 +69,7 @@ python3 frames.py        # STL, z --step także STEP
 python3 check.py         # luzy, szczelność siatek, kolizje, oparcie płytek
 python3 wiring.py        # arkusze do lutowania
 python3 partdown.py DIR  # edytowalny model 3D (Partdown), ta sama geometria co STL
+python3 covers.py  # tymczasowe przesłony z przezroczystego PETG, stl/*-Przeslona.stl
 python3 partdown.py DIR --board  # cały napis wycięty w desce 25 mm, żywica 2,5 mm, ramki z tyłu
 sh preview.sh            # rendery, wymaga OpenSCAD i xvfb-run
 ```
