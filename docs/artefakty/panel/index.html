@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Panel sterowania szyldu</title>
+<meta name="claude:search" content="Podgląd panelu sterowania podświetlanego szyldu COLORMAMA na sterowniku Gledopto: tryby świecenia, wyjścia, limit prądu, przycisk i stan prób. GlassShard, instrukcja.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111517);--ink:light-dark(#14252b,#eef3f4);--soft:light-dark(#51636a,#a9b8bd);--line:light-dark(#d5dcde,#34403f);--teal:light-dark(#0d6f70,#45c4c3);--red:light-dark(#c2281c,#ff8a7a);--blue:light-dark(#2257c4,#8db4ff);--green:light-dark(#157a3a,#5fd08a);--field:light-dark(#f1e4cf,#2b241a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:auto;padding:24px 16px 56px}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Arial,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:30px;margin-top:44px}h3{font-size:21px}
+p{margin:8px 0;max-width:68ch}.soft{color:var(--soft)}img{max-width:100%;height:auto;display:block}
+button{font:600 16px Barlow,Arial,sans-serif;min-height:44px;padding:8px 16px;border:2px solid var(--teal);border-radius:6px;background:transparent;color:var(--teal);cursor:pointer}
+button[aria-pressed=true],button.main{background:var(--teal);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+a{color:var(--teal)}.row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}[hidden]{display:none!important}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:20px;align-items:start}.shots img{width:100%;border-radius:10px}figure{margin:0}figcaption{margin-top:8px}
+table{border-collapse:collapse;width:100%;max-width:640px;margin-top:10px}th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}
+@media(max-width:680px){.shots{grid-template-columns:minmax(0,1fr);max-width:400px}}
+</style></head><body><main>
+<h1>Panel sterowania szyldu</h1>
+<p>Szyldem steruje się z telefonu lub komputera w domowej sieci: <a href="http://192.168.1.110">192.168.1.110</a>, użytkownik „szyld”. Hasło jest w banku haseł, w folderze Infra.</p>
+<p>Od 23 grudnia na sterowniku Gledopto działa wersja próbna dla liter O i A. Obrazy poniżej to podglądy panelu.</p>
+<div class="shots">
+<figure><img src="proba.png" alt="Panel wersji próbnej z literami O i A"><figcaption><b>Wersja próbna, wgrana teraz.</b> Litera O na wyjściu 16, A na wyjściu 12.</figcaption></figure>
+<figure><img src="rysowanie.png" alt="Panel całego napisu, tryb Rysowanie"><figcaption><b>Cały napis, tryb Rysowanie.</b> Napis powstaje kreska po kresce w ok. 12 s, świeci 4 s i łagodnie gaśnie.</figcaption></figure>
+<figure><img src="litera.png" alt="Panel całego napisu, tryb Jedna litera"><figcaption><b>Cały napis, tryb Jedna litera.</b> Litery świecą po kolei albo świeci jedna wybrana.</figcaption></figure></div>
+<h2>Wyjścia sterownika</h2>
+<table><thead><tr><th>GPIO</th><th>Cały napis</th><th>Próba</th></tr></thead><tbody>
+<tr><td>16</td><td>C, O, L: 43 diody</td><td>O: 18 diod</td></tr><tr><td>12</td><td>O, R: 36 diod</td><td>A: 16 diod</td></tr><tr><td>4</td><td>M, A: 40 diod</td><td>wolne</td></tr><tr><td>2</td><td>M, A: 40 diod</td><td>wolne</td></tr></tbody></table>
+<h2>Prąd i przycisk</h2>
+<p>Limit prądu diod na start to 1 A. Zmienisz go w panelu: Czujniki, potem Zasilanie diod. Limit zasilacza ustaw o ok. 0,3 A wyżej, bo sterownik też pobiera prąd.</p>
+<p>Krótkie naciśnięcie przycisku włącza i wyłącza szyld, przytrzymanie od 1 s zmienia tryb, a 10 s kasuje zapamiętaną sieć WiFi.</p>
+<h2>Sprawdzone na sprzęcie</h2>
+<p>Działają 4 podłączone diody, barwy są poprawne, a logowanie do panelu i start mikrofonu sprawdzone.</p>
+<p>Jeszcze niesprawdzone: przycisk, reakcja na dźwięk, wyjścia 12, 4 i 2, pobór prądu oraz aktualizacja przez sieć. Animacje dopracujemy, gdy będzie świecić więcej diod.</p>
+</main></body></html>
