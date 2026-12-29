@@ -1,4 +1,4 @@
-"""CNC drawings for birch plywood and one 4 mm cutter, matching the printed frames and covers.
+"""CNC drawings for 12 mm birch plywood and one 4 mm cutter, matching the printed frames and covers.
 
 Same letters and zero point as cnc.py. Seen from the back, so the lettering is mirrored:
 the marks for the screws and the seats for the covers are on that side.
@@ -16,11 +16,10 @@ import frames as f
 OUT = cnc.OUT / 'sklejka'
 TOOL = 4.0
 BOARD = 920, 205         # equal border of about 60 mm around the lettering, like a passe-partout
-THICK = 10.0             # assumed for now
 REACH = TOOL / 2 + .05   # inside corners are a little wider than the cutter
 SEAT_GAP = .3            # per side between a printed cover and its seat
 SEAT_DEPTH = 1.8         # covers are 1.6 mm thick at the rim
-MARK_DEPTH = 1.0
+MARK_DEPTH = 1.0         # then drill 2 mm, 8 mm deep: 3 x 25 screws go 9.8 mm into the 12 mm sheet
 FILES = {'COLORMAMA-sklejka-fi4-TYL.dxf': False, 'COLORMAMA-sklejka-fi4-TYL-przeslony.dxf': True}
 
 
