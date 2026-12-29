@@ -2,45 +2,27 @@
 
 Usage: python3 build.py PROJECT_FILES STL_DIR RENDER_DIR
 PROJECT_FILES is the project's szyld/ folder, STL_DIR holds the current STL set,
-RENDER_DIR holds one PNG per STL. Needs ezdxf, pillow and pdftoppm.
+RENDER_DIR holds one PNG per STL. Needs pillow and pdftoppm.
 """
-import json, shutil, subprocess, sys
+import shutil, subprocess, sys
 from pathlib import Path
 
-import ezdxf
-from ezdxf.path import make_path
 from PIL import Image
 
 ROOT = Path(__file__).parent
 src, stl, png = map(Path, sys.argv[1:4])
 
 
-def drawing(path):
-    out = {'LITERY': '', 'SRODKI': '', 'WKRETY': []}
-    for e in ezdxf.readfile(path).modelspace():
-        layer = e.dxf.layer
-        if e.dxftype() == 'CIRCLE':
-            out[layer].append([round(e.dxf.center.x, 1), round(-e.dxf.center.y, 1)])
-        elif e.dxftype() == 'LWPOLYLINE' and layer in out:
-            pts = [f'{v.x:.2f} {-v.y:.2f}' for v in make_path(e).flattening(.05)]
-            out[layer] += 'M' + 'L'.join(pts) + 'Z'
-    return out
-
-
 mill = ROOT / 'frezowanie'
-data = {}
-for side in ('FRONT', 'TYL'):
-    name = f'COLORMAMA-800-{side}.dxf'
-    data[side] = drawing(src / 'cnc' / name)
-    shutil.copy(src / 'cnc' / name, mill / f'{name}.txt')
-(mill / 'rysunek.json').write_text(json.dumps(data, separators=(',', ':')))
+# rysunek-sklejka.json is not rebuilt here: its frame outlines are not in the DXF.
+for dxf in (src / 'cnc/sklejka').glob('*.dxf'):
+    shutil.copy(dxf, mill / f'{dxf.name}.txt')
 pdf = src / 'cnc/szablon-do-pilnika-A4.pdf'
 shutil.copy(pdf, mill / pdf.name)
 subprocess.run(['pdftoppm', '-r', '130', '-png', pdf, mill / 'pilnik'], check=True)
 for p in mill.glob('pilnik-*.png'):
     im = Image.open(p)
     im.quantize(64).save(p, optimize=True)
-Image.open(src / 'deska-warianty.png').convert('RGB').crop((110, 100, 2130, 835)).save(mill / 'deska.jpg', quality=86)
 
 prints = ROOT / 'druk'
 for p in png.glob('*.png'):
