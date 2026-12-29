@@ -57,7 +57,7 @@ Sklejka brzozowa 12 mm. Napis 799 × 84 mm, równy rant ok. 60 mm, całość 920
 
 Warstwy: `LITERY` (frez wewnątrz linii), `SRODKI` (na zewnątrz, zachowaj), `OBRYS` (na zewnątrz, na końcu), `ZNACZNIKI` (nawiert Ø4 na 1 mm, potem Ø2 na 8 mm), `GNIAZDA` (kieszeń 1,8 mm), `NIE_FREZOWAC`. Wkręty 3 × 25 wchodzą na 9,8 mm, do frontu zostaje 2,2 mm. Dłuższych nie używaj.
 
-`python3 cnc_plywood.py` tworzy pliki, `python3 check_plywood.py stl` porównuje je z ramkami i przesłonami.
+`python3 cnc_plywood.py` tworzy pliki, `python3 check_plywood.py stl` porównuje je z ramkami i przesłonami. `python3 plywood_preview.py stl rysunek-sklejka.json` tworzy podgląd i dane strony frezowania.
 
 ![Podgląd](cnc/sklejka/podglad.png)
 
