@@ -48,7 +48,20 @@ Cały napis to 14 złączy z pinami, 14 wtyków i 42 zaciski: 4 kable od sterown
 
 Atrapa ma cienkie żebra trzymające zamknięty środek litery. Leżą przy ramce, między diodami, i mogą dać lekki cień, którego w desce nie będzie.
 
-## DXF na frezarkę
+## DXF do sklejki 10 mm, frez Ø4 mm (aktualne)
+
+Sklejka brzozowa, na razie założone 10 mm. Napis 799 × 84 mm, równy rant ok. 60 mm, całość 920 × 205 mm. Widok od tyłu (w lustrze), X0 Y0 to środek napisu. Użyj jednego z plików.
+
+- [TYL](cnc/sklejka/COLORMAMA-sklejka-fi4-TYL.dxf): litery z żywicą.
+- [TYL-przeslony](cnc/sklejka/COLORMAMA-sklejka-fi4-TYL-przeslony.dxf): dodatkowo kieszenie na kołnierze przesłon z PETG.
+
+Warstwy: `LITERY` (frez wewnątrz linii), `SRODKI` (na zewnątrz, zachowaj), `OBRYS` (na zewnątrz, na końcu), `ZNACZNIKI` (nawiert Ø4 na 1 mm, potem Ø2 na 8 mm), `GNIAZDA` (kieszeń 1,8 mm), `NIE_FREZOWAC`. Wkręty 3 × 25 z podkładkami ok. 2 mm, bez nich weszłyby na 9,8 mm.
+
+`python3 cnc_plywood.py` tworzy pliki, `python3 check_plywood.py stl` porównuje je z ramkami i przesłonami.
+
+![Podgląd](cnc/sklejka/podglad.png)
+
+## DXF do deski 25 mm (poprzednia wersja)
 
 Litery na wylot w desce 25 mm, zgodne z ramkami. Milimetry, skala 1:1, X0 Y0 to środek napisu.
 
