@@ -50,14 +50,17 @@ Atrapa ma cienkie żebra trzymające zamknięty środek litery. Leżą przy ramc
 
 ## DXF do sklejki 12 mm, frez Ø4 mm (aktualne)
 
-Sklejka brzozowa 12 mm. Napis 799 × 84 mm, równy rant ok. 60 mm, całość 920 × 205 mm. Widok od tyłu (w lustrze), X0 Y0 to środek napisu. Użyj jednego z plików.
+[COLORMAMA-sklejka-fi4-FRONT.dxf](cnc/sklejka/COLORMAMA-sklejka-fi4-FRONT.dxf): frezowanie od frontu, napis czytelny, X0 Y0 to środek napisu. Napis 799 × 84 mm, równy rant ok. 60 mm, całość 920 × 205 mm.
 
-- [TYL](cnc/sklejka/COLORMAMA-sklejka-fi4-TYL.dxf): litery z żywicą.
-- [TYL-przeslony](cnc/sklejka/COLORMAMA-sklejka-fi4-TYL-przeslony.dxf): dodatkowo kieszenie na kołnierze przesłon z PETG.
+1. `LITERY` bez `SRODKI`: kieszeń 9 mm.
+2. `NA_WYLOT`: kieszeń od 9 mm na wylot. Pomija mostki 6 × 3 mm, które przy tylnej stronie trzymają 8 środków.
+3. `OBRYS`: na wylot, na zewnątrz linii, na końcu.
 
-Warstwy: `LITERY` (frez wewnątrz linii), `SRODKI` (na zewnątrz, zachowaj), `OBRYS` (na zewnątrz, na końcu), `ZNACZNIKI` (nawiert Ø4 na 1 mm, potem Ø2 na 8 mm), `GNIAZDA` (kieszeń 1,8 mm), `NIE_FREZOWAC`. Wkręty 3 × 25 wchodzą na 9,8 mm, do frontu zostaje 2,2 mm. Dłuższych nie używaj.
+`NIE_FREZOWAC` to opis i punkt zerowy. Żywica 2–3 mm od frontu, po związaniu mostki odcina się od tyłu. Otwory na wkręty 3 × 25 wierć od tyłu przez uszka ramek, Ø2 na 8 mm. Wkręt wchodzi na 9,8 mm, dłuższych nie używaj.
 
-`python3 cnc_plywood.py` tworzy pliki, `python3 check_plywood.py stl` porównuje je z ramkami i przesłonami. `python3 plywood_preview.py stl rysunek-sklejka.json` tworzy podgląd i dane strony frezowania.
+`python3 cnc_front.py` tworzy plik, `python3 check_front.py stl cnc/sklejka/podglad.png rysunek-sklejka.json` sprawdza go i tworzy podgląd oraz dane strony frezowania.
+
+Pliki `TYL` w tym folderze (`cnc_plywood.py`, `check_plywood.py`) są do frezowania od tyłu i nie pasują do tego sposobu zalewania.
 
 ![Podgląd](cnc/sklejka/podglad.png)
 
