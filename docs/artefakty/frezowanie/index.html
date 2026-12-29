@@ -22,23 +22,20 @@ ul.key{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-
 @media(max-width:680px){.two{grid-template-columns:minmax(0,1fr)}}
 </style></head><body><main>
 <h1>Frezowanie liter w sklejce</h1>
-<p>Sklejka brzozowa 12 mm, jeden frez Ø4 mm. Napis ma 799 × 84 mm, a równy rant ok. 60 mm daje całość 920 × 205 mm. Otwory pasują do wydrukowanych ramek.</p>
-<div class="row"><button id="b-front" aria-pressed="true">Wygląd od przodu</button><button id="b-tyl" aria-pressed="false">Plik DXF, od tyłu</button><button id="b-gn" aria-pressed="false">Z gniazdami na przesłony</button><button id="dxf" class="main" hidden>Pobierz DXF (ZIP)</button></div>
+<p>Sklejka brzozowa 12 mm, jeden frez Ø4 mm, frezowanie od przodu. Napis ma 799 × 84 mm, a równy rant ok. 60 mm daje całość 920 × 205 mm. Otwory pasują do wydrukowanych ramek.</p>
+<div class="row"><button id="b-front" aria-pressed="true">Od przodu</button><button id="b-tyl" aria-pressed="false">Od tyłu, mostki</button><button id="b-dxf" aria-pressed="false">Linie w pliku DXF</button><button id="dxf" class="main" hidden>Pobierz DXF</button></div>
 <div class="board"><svg id="draw" viewBox="-480 -122 960 244" role="img" aria-label="Rysunek szyldu"></svg></div>
 <p id="which" aria-live="polite"></p><p id="msg" class="soft" role="status"></p>
+<h2>Kolejność frezowania</h2>
 <ul class="key">
-<li><b style="color:var(--red)">LITERY</b>Na wylot, frez wewnątrz linii.</li>
-<li><b style="color:var(--blue)">SRODKI</b>Na wylot, frez na zewnątrz linii. 8 kawałków zachowaj.</li>
-<li><b style="color:var(--orange)">OBRYS</b>Na wylot, frez na zewnątrz linii, na samym końcu.</li>
-<li><b style="color:var(--green)">ZNACZNIKI</b>Miejsca na wkręty: nawiert frezem Ø4 na 1 mm, potem wiertło Ø2 na 8 mm.</li>
-<li><b style="color:var(--violet)">GNIAZDA</b>Tylko w drugim pliku: kieszeń 1,8 mm wewnątrz linii, bez pól w środku liter. Mieści kołnierze przezroczystych przesłon.</li>
+<li><b style="color:var(--red)">1. LITERY</b>Kieszeń 9 mm wewnątrz linii, z pominięciem środków z warstwy <b style="display:inline;color:var(--blue)">SRODKI</b>.</li>
+<li><b style="color:var(--violet)">2. NA_WYLOT</b>Kieszeń wewnątrz linii, od 9 mm na wylot. Zostają mostki 6 mm szerokie i 3 mm grube.</li>
+<li><b style="color:var(--orange)">3. OBRYS</b>Na wylot, frez na zewnątrz linii, na samym końcu, z mostkami dodanymi w programie.</li>
 <li><b class="soft">NIE_FREZOWAC</b>Opis i punkt zerowy.</li></ul>
-<h2>Który plik wybrać</h2>
-<p><b>TYL</b>: litery zalane żywicą, ramki leżą płasko na sklejce. <b>TYL-przeslony</b>: zostają wydrukowane przezroczyste przesłony. Bez kieszeni ich kołnierz odsuwałby ramki o 1,6 mm. Frezuj tylko jeden z plików.</p>
-<h2>Ustawienia w programie do frezarki</h2>
-<p>Frezujesz od tyłu, więc napis jest w lustrze, a ładniejsza strona sklejki leży na dole, na płycie podkładowej. Milimetry, skala 1:1, X0 Y0 w środku napisu. Korektę promienia frezu włącz raz, w programie.</p>
-<p>Zostaw mostki przy środkach liter i przy obrysie, inaczej luźne kawałki wyrwie frez. Kolejność: znaczniki, gniazda, środki, litery, obrys.</p>
-<p>Ramki przykręć wkrętami 3 × 25 z płaskim od spodu łbem. Ramka z pokrywą ma 15,2 mm, więc wkręt wejdzie w sklejkę na 9,8 mm i zostaną 2,2 mm do frontu. Dłuższych nie używaj.</p>
+<p>Milimetry, skala 1:1, X0 Y0 w środku napisu. Korektę promienia frezu włącz raz, w programie.</p>
+<h2>Zalewanie i montaż</h2>
+<p>Oklej przód szczelnie taśmą, połóż sklejkę przodem w dół i wlej od tyłu 2–3 mm żywicy. Mostki są 9 mm od przodu, więc żywica do nich nie sięgnie. Gdy stwardnieje, odetnij mostki od tyłu cienką piłką, bez wyłamywania.</p>
+<p>Otwory na wkręty wywierć od tyłu przez uszka ramek: Ø2 mm, 8 mm głęboko. Wkręty 3 × 25 wejdą na 9,8 mm i zostaną 2,2 mm do przodu. Dłuższych nie używaj.</p>
 <h2>Szablony do pilnika</h2>
 <div class="two"><img id="sheet" alt=""><div>
 <p>Wybierz literę. Czarna linia to docelowy kształt, a kolor pokazuje nadmiar drewna po frezie Ø3 i Ø4 mm. Ciebie dotyczy Ø4. Zielone kółka zaznaczają miejsca do poprawki.</p>
@@ -47,12 +44,11 @@ ul.key{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-
 <div class="row"><button id="pdf" class="main" hidden>Pobierz PDF 1:1</button></div></div></div>
 </main><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>{
-const $=i=>document.getElementById(i),N=['C1','O2','L3','O4','R5','M6','A7','M8','A9'],F=['COLORMAMA-sklejka-fi4-TYL.dxf','COLORMAMA-sklejka-fi4-TYL-przeslony.dxf'];let D;
+const $=i=>document.getElementById(i),N=['C1','O2','L3','O4','R5','M6','A7','M8','A9'],F=['COLORMAMA-sklejka-fi4-FRONT.dxf'];let D;
 const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u);return r};
-const T={front:'Tak szyld wygląda od przodu. Rant jest równy z każdej strony.',tyl:'Plik COLORMAMA-sklejka-fi4-TYL.dxf. Szare pola to wydrukowane ramki, nie ma ich w pliku. Zielone punkty są powiększone.',gn:'Plik COLORMAMA-sklejka-fi4-TYL-przeslony.dxf: to samo i kieszenie na przesłony.'};
-const show=s=>{for(const k in T)$('b-'+k).setAttribute('aria-pressed',k===s);const x=-D.W/2,y=-D.H/2,r=a=>`<rect x="${x}" y="${y}" width="${D.W}" height="${D.H}" ${a}/>`,l=(d,c)=>`<path d="${d}" fill="none" stroke="var(--${c})" stroke-width="1.6"/>`;
-$('draw').innerHTML=s==='front'?r('fill="#e6cfa3" stroke="#a98a55"')+`<path d="${D.FRONT}" fill="#fffdf6" fill-rule="evenodd" stroke="#b89a63" stroke-width=".8"/>`:r('fill="none" stroke="var(--orange)" stroke-width="2"')+`<path d="${D.RAMKI}" fill="var(--soft)" fill-opacity=".16"/>`+(s==='gn'?l(D.GNIAZDA,'violet'):'')+l(D.LITERY,'red')+l(D.SRODKI,'blue')+D.ZNACZNIKI.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--green)"/>`).join('')+'<path d="M-8 0H8M0 -8V8" stroke="var(--ink)"/>';
-$('draw').innerHTML+=`<g fill="var(--ink)" font-size="13"><text x="0" y="-108" text-anchor="middle">920 mm</text><text transform="translate(-466 0) rotate(-90)" text-anchor="middle">205 mm</text></g>`;$('which').textContent=T[s]};
+const T={front:'Od przodu. Brązowe mostki leżą 9 mm w głąb, pod żywicą.',tyl:'Od tyłu. Czerwone mostki odcinasz po stwardnieniu żywicy.',dxf:'Plik COLORMAMA-sklejka-fi4-FRONT.dxf, napis czytelny.'};
+const show=s=>{for(const k in T)$('b-'+k).setAttribute('aria-pressed',k===s);const r=a=>`<rect x="${-D.W/2}" y="${-D.H/2}" width="${D.W}" height="${D.H}" ${a}/>`,l=(d,c,w=1.6)=>`<path d="${d}" fill="none" stroke="var(--${c})" stroke-width="${w}"/>`,wood=r('fill="#e6cfa3" stroke="#a98a55"'),hole=(d,m,c)=>`<path d="${d}" fill="#fffdf6" fill-rule="evenodd" stroke="#7a5a2a" stroke-width=".6"/><path d="${m}" fill="${c}"/>`;
+$('draw').innerHTML=(s==='front'?wood+hole(D.WYLOT,D.MOSTKI,'#9a6a32')+`<path d="${D.FRONT}" fill="none" stroke="#7a5a2a" stroke-width=".8"/>`:s==='tyl'?wood+hole(D.TYL_WYLOT,D.TYL_MOSTKI,'#c2281c'):r('fill="none" stroke="var(--orange)" stroke-width="2"')+l(D.LITERY,'red',2.6)+l(D.SRODKI,'blue',2.6)+l(D.WYLOT,'violet',1)+'<path d="M-8 0H8M0 -8V8" stroke="var(--ink)"/>')+`<g fill="var(--ink)" font-size="13"><text x="0" y="-108" text-anchor="middle">920 mm</text><text transform="translate(-466 0) rotate(-90)" text-anchor="middle">205 mm</text></g>`;$('which').textContent=T[s]};
 get('rysunek-sklejka.json').then(r=>r.json()).then(d=>{D=d;show('front')}).catch(()=>$('which').textContent='Nie udało się wczytać rysunku. Odśwież stronę.');
 for(const k in T)$('b-'+k).onclick=()=>D&&show(k);
 const pick=i=>{$('sheet').src=`pilnik-${i+1}.png`;$('sheet').alt=`Szablon do pilnika, litera ${N[i]}`;[...$('letters').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j))};

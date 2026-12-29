@@ -10,4 +10,4 @@ Kopie stron, które Piotrek ogląda na liście artefaktów projektu. Po zmianie 
 
 Strony `frezowanie` i `druk` mają włączone pobieranie plików (capability `downloads`). DXF leżą tam jako `.dxf.txt`, a przycisk pakuje je do ZIP z właściwymi nazwami.
 
-`druk/` nie zawiera w repo plików STL, żeby ich nie dublować. Źródłem jest `cad/prototype/stl/` (PR #11). Uzupełnia je `build.py`, który odtwarza też kopie DXF, obrazy szablonów i podglądy. Rysunku `frezowanie/rysunek-sklejka.json` ten skrypt nie odtwarza. Robi to `python3 plywood_preview.py stl rysunek-sklejka.json`, uruchomione w `cad/prototype` (PR #11).
+`druk/` nie zawiera w repo plików STL, żeby ich nie dublować. Źródłem jest `cad/prototype/stl/` (PR #11). Uzupełnia je `build.py`, który odtwarza też kopie DXF, obrazy szablonów i podglądy. Rysunku `frezowanie/rysunek-sklejka.json` ten skrypt nie odtwarza. Robi to `python3 check_front.py stl cnc/sklejka/podglad.png rysunek-sklejka.json`, uruchomione w `cad/prototype` (PR #11).

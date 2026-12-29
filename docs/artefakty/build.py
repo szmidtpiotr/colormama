@@ -14,7 +14,7 @@ src, stl, png = map(Path, sys.argv[1:4])
 
 
 mill = ROOT / 'frezowanie'
-# rysunek-sklejka.json comes from cad/prototype/plywood_preview.py.
+# rysunek-sklejka.json comes from cad/prototype/check_front.py.
 for dxf in (src / 'cnc/sklejka').glob('*.dxf'):
     shutil.copy(dxf, mill / f'{dxf.name}.txt')
 pdf = src / 'cnc/szablon-do-pilnika-A4.pdf'
