@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Pasowanie liter do sklejki</title>
+<meta name="claude:search" content="Model 3D szyldu COLORMAMA: sklejka 12 mm wycięta według DXF i nałożone na nią wydrukowane ramki i pokrywy liter. Pomiar pasowania każdej litery: światło, oparcie, wkręty, odstępy.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111517);--ink:light-dark(#14252b,#eef3f4);--soft:light-dark(#51636a,#a9b8bd);--line:light-dark(#d5dcde,#34403f);--teal:light-dark(#0d6f70,#45c4c3);--ok:light-dark(#157a3a,#5fd08a);--stage:light-dark(#e9eef0,#1b2225)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:auto;padding:24px 16px 56px}
+h1,h2{font-family:"Barlow Semi Condensed",Arial,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:28px;margin-top:36px}
+p{margin:8px 0;max-width:68ch}.soft{color:var(--soft)}
+button{font:600 16px Barlow,Arial,sans-serif;min-height:44px;padding:8px 14px;border:2px solid var(--teal);border-radius:6px;background:transparent;color:var(--teal);cursor:pointer}
+button[aria-pressed=true]{background:var(--teal);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}
+#stage{height:min(62vh,560px);min-height:320px;background:var(--stage);border-radius:8px;overflow:hidden;position:relative}
+#stage canvas{display:block;touch-action:none}#load{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:16px}
+label{display:inline-flex;gap:8px;align-items:center;min-height:44px;padding-right:10px}input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}
+input[type=range]{width:min(260px,50vw);accent-color:var(--teal)}
+#say{min-height:3em}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{font-weight:600;color:var(--soft);vertical-align:bottom}
+@media(max-width:680px){#stage{height:320px;min-height:0}}
+</style></head><body><main>
+<h1>Pasowanie liter do sklejki</h1>
+<p>Sklejka 12 mm wycięta według pliku wysłanego Adamowi i wydrukowane litery, w tej samej skali. <b style="color:var(--ok)">Wszystkie 9 liter pasuje.</b></p>
+<div class="row" id="views"><button data-v="back">Od tyłu</button><button data-v="front">Od przodu</button><button data-v="side">Z ukosa</button></div>
+<div id="stage"><p id="load">Wczytuję model…</p></div>
+<div class="row"><label for="gap">Rozsuń części</label><input id="gap" type="range" min="0" max="60" value="0"></div>
+<div class="row" id="show">
+<label><input type="checkbox" data-s="frames" checked>Ramki</label><label><input type="checkbox" data-s="covers">Pokrywy</label><label><input type="checkbox" data-s="glass">Sklejka przezroczysta</label><label><input type="checkbox" data-s="bridges" checked>Mostki</label><label><input type="checkbox" data-s="resin">Żywica</label></div>
+<h2>Wybierz literę</h2>
+<div class="row" id="pick"></div><p id="say" aria-live="polite"></p>
+<h2>Pomiar w plikach</h2>
+<div class="scroll"><table><thead><tr><th>Litera</th><th>Ramka zasłania otwór</th><th>Luz ramki wokół otworu</th><th>Zakładka na sklejkę</th><th>Wkręt od otworu</th><th>Do sąsiedniej ramki</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="soft">To porównanie plików, nie pomiar gotowych części. Ramki i pokrywy to wersje, które poszły na drukarkę: ostatnie A jest z pierwszego wydruku. Przezroczystych przesłon tu nie ma, bo ich kołnierz odsunąłby ramki od sklejki o 1,6 mm. Zdejmij je przed montażem.</p>
+</main>
+<script src="three.min.js"></script><script src="orbit.js"></script>
+<script>{
+const $=i=>document.getElementById(i),T=THREE,stage=$('stage'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const names={C1:'C',O2:'pierwsze O',L3:'L',O4:'drugie O',R5:'R',M6:'pierwsze M',A7:'pierwsze A',M8:'drugie M',A9:'ostatnie A'};
+const mm=(v,d=1)=>v.toFixed(d).replace('.',',')+' mm';
+let D,ren,cam,ctl,scene,parts={},sel=null,view='back',tween,due=false;
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+const geo=p=>{const v=new Int16Array(bytes(p.v)),a=new Float32Array(v.length);for(let i=0;i<v.length;i++)a[i]=v[i]*p.s;const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(a,3));g.setIndex(new T.BufferAttribute(new Uint32Array(bytes(p.f)),1));return g};
+const mat=(c,o={})=>new T.MeshStandardMaterial({color:c,flatShading:true,roughness:.8,...o});
+const draw=()=>{if(due)return;due=true;requestAnimationFrame(t=>{due=false;if(tween){const k=calm?1:Math.min(1,(t-tween.t)/450),e=k*(2-k);cam.position.lerpVectors(tween.p0,tween.p1,e);ctl.target.lerpVectors(tween.c0,tween.c1,e);k<1?draw():tween=null}ctl.update();ren.render(scene,cam)})};
+const look=()=>{const l=sel&&D.letters.find(q=>q.name===sel),c=l?new T.Vector3(l.x+l.w/2,l.y+l.h/2,0):new T.Vector3(0,0,0),w=l?Math.max(l.w,l.h)*1.25:960,h=l?l.h*1.3:235,f=Math.tan(cam.fov*Math.PI/360),r=Math.max(h/2/f,w/2/f/cam.aspect),d={back:[0,0,-1],front:[0,0,1],side:[-.45,.55,-.8]}[view];
+const p=c.clone().add(new T.Vector3(...d).normalize().multiplyScalar(r+20));tween={t:performance.now(),p0:cam.position.clone(),c0:ctl.target.clone(),p1:p,c1:c};
+document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.l||null)===sel));
+$('say').textContent=l?tell(l):'Szare ramki leżą na tylnej stronie sklejki. Od przodu przez wycięte litery widać ich wnętrze z gniazdami diod.';draw()};
+const tell=l=>{const f=l.fit,c=f.centres;return `${names[l.name][0].toUpperCase()+names[l.name].slice(1)}: ramka nie zasłania otworu i zostawia wokół niego ${mm(f.clear)} luzu. Wystaje ${mm(f.rim)} poza kontur litery, więc zakrywa go z każdej strony.`+(c.length?` Środek litery opiera się na ramce ${c.map(v=>v+'%').join(' i ')} swojej powierzchni.`:'')};
+const spread=()=>{const g=+$('gap').value;parts.frames.position.z=-g;parts.covers.position.z=-2*g;draw()};
+const flags=()=>{document.querySelectorAll('#show input').forEach(i=>{const k=i.dataset.s;if(k==='glass'){parts.wood.material.transparent=i.checked;parts.wood.material.opacity=i.checked?.35:1;parts.wood.material.depthWrite=!i.checked;parts.wood.material.needsUpdate=true}else parts[k].visible=i.checked});draw()};
+const size=()=>{const w=stage.clientWidth,h=stage.clientHeight;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();draw()};
+const start=d=>{D=d;
+$('rows').innerHTML=d.letters.map(l=>`<tr><td>${names[l.name]}</td><td>${l.fit.cover<.01?'nie':'tak'}</td><td>${mm(l.fit.clear)}</td><td>${mm(l.fit.rim)}</td><td>${mm(l.fit.hole)}</td><td>${mm(l.fit.gap)}</td></tr>`).join('');
+$('pick').innerHTML='<button data-l="">Cały napis</button>'+d.letters.map(l=>`<button data-l="${l.name}" aria-label="${names[l.name]}">${l.name[0]}</button>`).join('');
+ren=new T.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));$('load').remove();stage.append(ren.domElement);ren.domElement.setAttribute('role','img');ren.domElement.setAttribute('aria-label','Model 3D sklejki z nałożonymi literami');
+scene=new T.Scene();cam=new T.PerspectiveCamera(24,2,10,8000);cam.position.set(-900,1100,-1800);
+scene.add(new T.HemisphereLight(0xffffff,0x8a8f94,1.9));for(const[x,y,z]of[[-300,500,-700],[300,500,700]]){const s=new T.DirectionalLight(0xffffff,1.7);s.position.set(x,y,z);scene.add(s)}
+const add=(k,o)=>{parts[k]=o;scene.add(o)};
+add('wood',new T.Mesh(geo(d.wood),mat('#dcbf8a')));add('bridges',new T.Mesh(geo(d.bridges),mat('#c2281c')));
+add('resin',new T.Mesh(geo(d.resin),mat('#ffffff',{transparent:true,opacity:.72,roughness:.4})));
+const fr=new T.Group(),cv=new T.Group(),mf=mat('#59666d'),mc=mat('#2b3338');
+for(const l of d.letters){const a=new T.Mesh(geo(l.frame),mf),b=new T.Mesh(geo(l.cover),mc);a.position.set(l.x,l.y,-l.top);b.position.set(l.x,l.y,-l.top-l.cap);fr.add(a);cv.add(b)}
+add('frames',fr);add('covers',cv);
+ctl=new T.OrbitControls(cam,ren.domElement);ctl.minDistance=120;ctl.maxDistance=5000;ctl.addEventListener('change',draw);ctl.addEventListener('start',()=>{tween=null});
+new ResizeObserver(()=>{size();if(!stage.dataset.r){stage.dataset.r=1;look()}}).observe(stage);
+$('gap').oninput=spread;$('show').onchange=flags;
+$('views').onclick=e=>{const v=e.target.dataset.v;if(v){view=v;look()}};$('pick').onclick=e=>{const v=e.target.dataset.l;if(v!==undefined){sel=v||null;look()}};flags()};
+fetch('model.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(start).catch(()=>{const p=$('load');if(p)p.textContent='Nie udało się wyświetlić modelu. Odśwież stronę.'});
+}</script></body></html>

@@ -1,5 +1,7 @@
 # Obudowy do wklejania modułów LED
 
+**Do próby na stole drukuj nowe [ramki O i A](prototype/README.md).** Modele z katalogu stl/800 nie mają oparcia płytek, przegród ani pokrywy.
+
 [Deski i przekroje w PDF](Colormama-deski-A3.pdf) • [Symulacja](https://colormama.studio-colorbox.com/) • [Pozostałe rysunki DXF i szablony 1:1](../simulation/output/)
 
 Katalogi STL noszą szerokość napisu w mm. Każdy zawiera dziewięć plików. Drukuj po jednej sztuce każdego pliku z wybranego katalogu, płaską stroną na stole. Oznaczenia liter biegną od lewej na widoku frontowym. Po przyłożeniu do tyłu deski litery widać w odbiciu lustrzanym. Model FreeCAD pokazuje drukowane części od strony styku z deską. Nie odwracaj STL w slicerze.
