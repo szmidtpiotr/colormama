@@ -60,6 +60,8 @@ Atrapa ma cienkie żebra trzymające zamknięty środek litery. Leżą przy ramc
 
 `python3 cnc_front.py` tworzy plik, `python3 check_front.py stl cnc/sklejka/podglad.png rysunek-sklejka.json` sprawdza go i tworzy podgląd oraz dane strony frezowania.
 
+[Model pasowania](pasowanie/index.html) pokazuje tę sklejkę z nałożonymi wydrukowanymi literami, `python3 fit_page.py V7_DIR V5_DIR` tworzy jego dane i mierzy pasowanie (otwierać przez `python3 -m http.server`).
+
 Pliki `TYL` w tym folderze (`cnc_plywood.py`, `check_plywood.py`) są do frezowania od tyłu i nie pasują do tego sposobu zalewania.
 
 ![Podgląd](cnc/sklejka/podglad.png)
